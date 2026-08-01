@@ -915,6 +915,16 @@ let preloadDone = false;
 })();
 // Safety net: never let anything hide the site for more than 4s.
 setTimeout(()=>{ if(!preloadDone) finishPreload(); }, 4000);
+// The above timer (and the interval driving the progress %) can be throttled
+// to a crawl by the browser while the tab is backgrounded — if someone opens
+// the site in a new tab and switches away before it finishes, both timers
+// stall and the preloader can stay stuck for a very long time, looking like
+// a frozen/broken site the moment they switch back. The instant the tab
+// becomes visible again, force it to finish rather than waiting on a timer
+// that was never reliable in the background to begin with.
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden && !preloadDone) finishPreload();
+});
 
 function finishPreload(){
   if(preloadDone) return;
