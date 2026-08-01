@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Raktas — Web Design Studio</title>
+<meta name="description" content="Raktas — svetainių kūrimo agentūra. Dizainas, kodas ir judesys vienoje vietoje.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#0a0a0b;
+    --bg-soft:#111113;
+    --ink:#f4f2ee;
+    --ink-dim:#8b8a8c;
+    --line:rgba(244,242,238,0.12);
+    --accent:#d9a54a;
+    --accent-2:#8a6bd1;
+    --accent-soft:rgba(217,165,74,0.14);
+    --radius:18px;
+    --ease:cubic-bezier(.16,1,.3,1);
+    --container: min(1240px, 90vw);
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  ::selection{ background:var(--accent); color:#161512; }
+
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight:400;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3,.display{
+    font-family:'Space Grotesk','Inter',sans-serif;
+    font-weight:600;
+    letter-spacing:-0.02em;
+    line-height:1.02;
+    margin:0;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  img{ max-width:100%; display:block; }
+  button{ font-family:inherit; }
+
+  .wrap{ width:var(--container); margin:0 auto; }
+  section{ position:relative; }
+  .eyebrow{
+    font-size:12.5px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--accent); font-weight:600; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{ content:''; width:22px; height:1px; background:var(--accent); display:inline-block; }
+
+  .accent-serif{
+    font-family:'Instrument Serif', 'Space Grotesk', serif; font-style:italic; font-weight:400;
+    letter-spacing:0; color:var(--accent);
+  }
+
+  /* ---------- grain overlay ---------- */
+  .grain{
+    position:fixed; inset:0; z-index:998; pointer-events:none; opacity:.045; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  /* ---------- custom cursor ---------- */
+  .cursor-dot,.cursor-ring{
+    position:fixed; top:0; left:0; pointer-events:none; z-index:999;
+    border-radius:50%; transform:translate(-50%,-50%); will-change:transform;
+    opacity:0; transition:opacity .3s ease;
+  }
+  .cursor-dot.active,.cursor-ring.active{ opacity:1; }
+  .cursor-dot{ width:6px; height:6px; background:var(--accent); }
+  .cursor-ring{
+    width:38px; height:38px; border:1px solid var(--line);
+    transition:width .25s var(--ease), height .25s var(--ease), background .25s var(--ease), border-color .25s var(--ease), opacity .3s ease;
+  }
+  .cursor-ring.hover{ width:70px; height:70px; background:var(--accent-soft); border-color:var(--accent); }
+  .cursor-ring.text{ width:110px; height:36px; border-radius:20px; background:var(--accent); border-color:var(--accent); }
+  @media (pointer:coarse){ .cursor-dot,.cursor-ring{ display:none; } }
+  /* Hide the native OS cursor on precision-pointer devices only — the custom
+     dot/ring replace it. Touch devices (pointer:coarse) keep normal behavior
+     since there's no cursor to hide there anyway. */
+  @media (pointer:fine){ *{ cursor:none !important; } }
+
+  /* ---------- preloader ---------- */
+  #preloader{
+    position:fixed; inset:0; background:var(--bg); z-index:1000;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
+  }
+  #preloader svg{ width:64px; height:64px; }
+  #preloader path{ fill:none; stroke:var(--ink); stroke-width:2.4; stroke-dasharray:220; stroke-dashoffset:220; animation:draw 1.4s var(--ease) forwards; }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  #preloader .pct{ font-family:'Space Grotesk'; font-size:13px; letter-spacing:.3em; color:var(--ink-dim); }
+
+  /* ---------- nav ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    padding:22px 0; transition:background .4s var(--ease), border-color .4s var(--ease), padding .4s var(--ease);
+    border-bottom:1px solid transparent;
+  }
+  header.scrolled{ background:rgba(10,10,11,.78); backdrop-filter:blur(14px); border-color:var(--line); padding:14px 0; }
+  header .wrap{ display:flex; align-items:center; justify-content:space-between; }
+  .logo{ display:flex; align-items:center; gap:9px; font-family:'Space Grotesk'; font-size:20px; font-weight:600; }
+  .logo svg{ width:22px; height:22px; }
+  nav.links{ display:flex; gap:34px; }
+  nav.links a{
+    font-size:14px; color:var(--ink-dim); position:relative; padding:4px 0;
+  }
+  nav.links a::after{
+    content:''; position:absolute; left:0; bottom:0; width:0; height:1px; background:var(--ink);
+    transition:width .35s var(--ease);
+  }
+  nav.links a:hover{ color:var(--ink); }
+  nav.links a:hover::after{ width:100%; }
+  .nav-right{ display:flex; align-items:center; gap:22px; }
+  .lang-switch{ display:flex; gap:2px; font-size:12.5px; letter-spacing:.05em; color:var(--ink-dim); }
+  .lang-switch button{
+    background:none; border:none; color:inherit; cursor:pointer; padding:6px 8px; border-radius:20px; font-size:12.5px;
+  }
+  .lang-switch button.active{ background:var(--ink); color:var(--bg); }
+  .btn{
+    display:inline-flex; align-items:center; gap:10px; padding:13px 24px; border-radius:100px;
+    background:var(--ink); color:var(--bg); font-size:14px; font-weight:600; white-space:nowrap;
+    transform:translate(0,0); transition:background .3s var(--ease), color .3s var(--ease);
+  }
+  .btn:hover{ background:var(--accent); }
+  .btn.ghost{ background:transparent; border:1px solid var(--line); color:var(--ink); }
+  .btn.ghost:hover{ border-color:var(--accent); color:var(--accent); background:transparent; }
+  .btn-arrow{ transition:transform .3s var(--ease); }
+  .btn:hover .btn-arrow{ transform:translateX(3px); }
+  @media (max-width:900px){ nav.links{ display:none; } }
+
+  /* ---------- mobile nav (hamburger + full-screen menu) ---------- */
+  /* nav.links is hidden under 900px above with no replacement, which left
+     mobile visitors with no way to jump to sections except scrolling and
+     hoping — a real navigation dead-end. This adds the missing menu. */
+  .nav-toggle{ display:none; flex-direction:column; justify-content:center; gap:5px; width:30px; height:30px; background:none; border:none; cursor:pointer; padding:0; flex-shrink:0; }
+  .nav-toggle span{ display:block; width:100%; height:2px; background:var(--ink); transition:transform .3s var(--ease), opacity .3s var(--ease); }
+  .nav-toggle.active span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+  .nav-toggle.active span:nth-child(2){ opacity:0; }
+  .nav-toggle.active span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+  @media (max-width:900px){ .nav-toggle{ display:flex; } }
+
+  .mobile-menu{
+    position:fixed; inset:0; background:var(--bg); z-index:90;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:30px;
+    opacity:0; visibility:hidden; transition:opacity .35s var(--ease), visibility 0s linear .35s;
+  }
+  .mobile-menu.active{ opacity:1; visibility:visible; transition:opacity .35s var(--ease); }
+  .mobile-menu a{ font-family:'Space Grotesk'; font-size:clamp(26px,7vw,38px); color:var(--ink); font-weight:600; }
+  .mobile-menu .lang-switch{ margin-top:10px; font-size:14px; }
+
+  /* ---------- hero ---------- */
+  #hero{
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+    padding-top:120px; padding-bottom:60px;
+  }
+  #hero-canvas{ position:absolute; inset:0; z-index:0; opacity:.85; }
+  #hero .wrap{ position:relative; z-index:2; }
+
+  /* corner viewfinder brackets — restrained, gives the hero a "framed" feel */
+  .hero-corner{ position:absolute; width:26px; height:26px; border:1px solid var(--line); opacity:.7; z-index:2; }
+  .hero-corner.tl{ top:100px; left:5vw; border-right:none; border-bottom:none; }
+  .hero-corner.tr{ top:100px; right:5vw; border-left:none; border-bottom:none; }
+  .hero-corner.bl{ bottom:20px; left:5vw; border-right:none; border-top:none; }
+  .hero-corner.br{ bottom:20px; right:5vw; border-left:none; border-top:none; }
+  @media (max-width:800px){ .hero-corner{ display:none; } }
+
+  /* rotating badge — classic studio-site detail: spinning ring of text + static center mark */
+  .hero-badge{
+    position:absolute; top:50%; right:4vw; transform:translateY(-50%); width:104px; height:104px; z-index:2;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .hero-badge svg#badgeSpin{ position:absolute; inset:0; width:100%; height:100%; animation:spin 16s linear infinite; }
+  .hero-badge svg#badgeSpin text{ font-family:'Inter'; font-size:8.6px; letter-spacing:2px; fill:var(--ink-dim); text-transform:uppercase; }
+  .hero-badge .badge-center{ width:34px; height:34px; border-radius:50%; background:var(--accent-soft); display:flex; align-items:center; justify-content:center; }
+  .hero-badge .badge-center svg{ width:16px; height:16px; color:var(--accent); }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @media (max-width:1360px){ .hero-badge{ display:none; } }
+  .hero-top{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:40px; }
+  .hero-top p{ max-width:260px; font-size:14px; color:var(--ink-dim); text-align:right; }
+  h1.hero-title{ font-size:clamp(42px, 7.4vw, 118px); }
+  h1.hero-title .line{ overflow:hidden; display:block; }
+  h1.hero-title .word{
+    display:inline-block; transform:translateY(110%);
+    transition:transform 1.1s var(--ease);
+  }
+  h1.hero-title .line:nth-child(1) .word{ transition-delay:.15s; }
+  h1.hero-title .line:nth-child(2) .word{ transition-delay:.28s; }
+  h1.hero-title .line:nth-child(3) .word{ transition-delay:.41s; }
+  h1.hero-title.ready .word{ transform:translateY(0); }
+  .hero-sub-row{ display:flex; justify-content:space-between; align-items:flex-end; margin-top:44px; gap:30px; flex-wrap:wrap; }
+  .hero-sub{ font-size:18px; color:var(--ink-dim); max-width:460px; line-height:1.5; }
+  .scroll-cue{ display:flex; flex-direction:column; align-items:center; gap:10px; font-size:11px; letter-spacing:.2em; color:var(--ink-dim); text-transform:uppercase; }
+  .scroll-cue .line-anim{ width:1px; height:46px; background:var(--line); position:relative; overflow:hidden; }
+  .scroll-cue .line-anim::after{
+    content:''; position:absolute; top:-100%; left:0; width:100%; height:100%; background:var(--accent);
+    animation:scrollLine 1.8s ease-in-out infinite;
+  }
+  @keyframes scrollLine{ 50%{ top:100%; } 100%{ top:100%; } }
+
+  /* ---------- marquee ---------- */
+  .marquee-band{ border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:26px 0; overflow:hidden; }
+  .marquee-track{ display:flex; width:max-content; gap:48px; animation:scrollX 26s linear infinite; }
+  .marquee-band:hover .marquee-track{ animation-play-state:paused; }
+  .marquee-track span{ font-family:'Space Grotesk'; font-size:20px; color:var(--ink-dim); white-space:nowrap; display:flex; align-items:center; gap:48px; }
+  .marquee-track span em{ font-style:normal; color:var(--accent); margin-right:48px; }
+  @keyframes scrollX{ from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+
+  /* ---------- reveal utility ---------- */
+  .reveal{ opacity:0; transform:translateY(36px); transition:opacity .9s var(--ease), transform .9s var(--ease); }
+  .reveal.is-visible{ opacity:1; transform:translateY(0); }
+
+  /* ---------- features ---------- */
+  #features{ padding:150px 0 100px; }
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:30px; margin-bottom:70px; flex-wrap:wrap; }
+  .section-head h2{ font-size:clamp(30px,4.2vw,54px); margin-top:14px; max-width:640px; }
+  .section-head .lead{ max-width:340px; color:var(--ink-dim); font-size:15px; line-height:1.6; padding-bottom:6px; }
+  .feature-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; }
+  .feature-card{ background:var(--bg-soft); padding:44px 34px; transition:background .4s var(--ease); }
+  .feature-card:hover{ background:#161618; }
+  .feature-card .num{ font-family:'Space Grotesk'; color:var(--accent); font-size:13px; letter-spacing:.15em; display:flex; justify-content:space-between; align-items:center; }
+  .feature-card .num svg{ width:26px; height:26px; opacity:.85; }
+  .feature-card h3{ font-size:23px; margin:26px 0 14px; }
+  .feature-card p{ color:var(--ink-dim); font-size:14.5px; line-height:1.65; margin:0; }
+  @media (max-width:800px){ .feature-grid{ grid-template-columns:1fr; } }
+
+  /* ---------- honest stats ---------- */
+  .stat-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:30px; margin-top:70px; }
+  .stat{ text-align:left; }
+  .stat .stat-num{ font-family:'Space Grotesk'; font-size:clamp(34px,4vw,56px); color:var(--ink); }
+  .stat .stat-num span{ color:var(--accent); }
+  .stat .stat-label{ font-size:13px; color:var(--ink-dim); margin-top:8px; }
+  @media (max-width:800px){ .stat-row{ grid-template-columns:repeat(2,1fr); } }
+
+  /* ---------- services ---------- */
+  #services{ padding:100px 0; border-top:1px solid var(--line); }
+  .service-row{
+    display:flex; align-items:center; justify-content:space-between; gap:40px;
+    padding:38px 0; border-bottom:1px solid var(--line); cursor:pointer; position:relative;
+  }
+  .service-row .s-left{ display:flex; align-items:center; gap:22px; }
+  .service-row .s-num{ font-family:'Space Grotesk'; color:var(--ink-dim); font-size:15px; width:24px; position:relative; align-self:baseline; }
+  .service-row .s-num::after{ content:''; position:absolute; left:0; bottom:-6px; width:0; height:1px; background:var(--accent); transition:width .4s var(--ease); }
+  .service-row:hover .s-num::after{ width:100%; }
+  .service-row .s-icon{ width:22px; height:22px; color:var(--ink-dim); flex-shrink:0; transition:color .4s var(--ease), transform .4s var(--ease); }
+  .service-row:hover .s-icon{ color:var(--accent); transform:scale(1.1); }
+  .service-row h3{ font-size:clamp(24px,3.4vw,40px); transition:transform .4s var(--ease), color .4s var(--ease); }
+  .service-row:hover h3{ transform:translateX(14px); color:var(--accent); }
+  .service-row p.s-desc{ max-width:360px; color:var(--ink-dim); font-size:14px; line-height:1.6; text-align:right; opacity:0; transform:translateX(10px); transition:opacity .4s var(--ease), transform .4s var(--ease); }
+  .service-row:hover p.s-desc{ opacity:1; transform:translateX(0); }
+  .service-preview{
+    position:fixed; top:0; left:0; width:220px; height:150px; border-radius:14px; pointer-events:none;
+    z-index:60; opacity:0; transform:translate(-50%,-50%) scale(.85); transition:opacity .3s var(--ease);
+    background:linear-gradient(135deg, var(--accent), var(--accent-2)); overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .service-preview.active{ opacity:1; }
+  .service-preview::before{
+    content:''; position:absolute; inset:0;
+    background-image:radial-gradient(rgba(255,255,255,.45) 1px, transparent 1.5px);
+    background-size:18px 18px; opacity:.5; mix-blend-mode:overlay;
+  }
+  .service-preview svg{ width:32px; height:32px; color:#fff; position:relative; z-index:1; opacity:.95; }
+  @media (max-width:700px){ .service-row p.s-desc, .service-preview{ display:none; } }
+
+  /* ---------- process ---------- */
+  #process{ padding:120px 0; border-top:1px solid var(--line); }
+  .process-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:26px; margin-top:60px; position:relative; }
+  .process-grid::before{
+    content:''; position:absolute; top:19px; left:0; right:0; height:1px; background:var(--line); z-index:0;
+  }
+  .process-step{ position:relative; z-index:1; padding-top:0; }
+  .process-dot{ width:38px; height:38px; border-radius:50%; border:1px solid var(--line); background:var(--bg); display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-size:13px; margin-bottom:24px; transition:border-color .4s, color .4s, background .4s; }
+  .process-step.is-visible .process-dot{ border-color:var(--accent); background:var(--accent); color:#161512; }
+  .process-step h3{ font-size:19px; margin-bottom:10px; }
+  .process-step p{ font-size:13.5px; color:var(--ink-dim); line-height:1.6; margin:0; }
+  @media (max-width:800px){ .process-grid{ grid-template-columns:1fr 1fr; row-gap:44px; } .process-grid::before{ display:none; } }
+
+  /* ---------- portfolio pin ---------- */
+  #work-pin{ position:relative; }
+  #work-sticky{ position:relative; top:0; height:100vh; display:flex; flex-direction:column; justify-content:center; overflow:hidden; }
+  .work-head{ padding:0 0 40px; }
+  .work-track{ display:flex; gap:26px; padding-left:calc((100vw - var(--container))/2); will-change:transform; }
+  .work-card{
+    flex:0 0 auto; width:min(66vw,560px); border-radius:20px; overflow:hidden; border:1px solid var(--line);
+    background:var(--bg-soft); transform-style:preserve-3d; transition:transform .3s var(--ease);
+    will-change:transform;
+  }
+  .work-idx{
+    position:absolute; top:58px; right:16px; z-index:2; font-family:'Space Grotesk'; font-size:12px;
+    letter-spacing:.1em; background:rgba(10,10,11,.65); backdrop-filter:blur(6px); padding:5px 10px; border-radius:100px;
+    box-shadow:0 4px 12px rgba(0,0,0,.3);
+  }
+  .work-thumb{ display:block; height:340px; position:relative; overflow:hidden; background:#161618; }
+  .work-idx-real{ background:var(--accent); color:#161512; font-weight:600; }
+  .work-thumb .grad{ position:absolute; inset:0; }
+  .work-thumb iframe{
+    position:absolute; top:0; left:0; width:1300px; height:820px; border:none;
+    pointer-events:none; transform:scale(0.4375); transform-origin:top left;
+  }
+  .work-thumb::before{
+    content:''; position:absolute; inset:0; z-index:1;
+    background-image:radial-gradient(rgba(255,255,255,.4) 1px, transparent 1.5px);
+    background-size:22px 22px; mix-blend-mode:overlay; opacity:.5;
+  }
+  .work-thumb::after{
+    content:''; position:absolute; z-index:1; width:55%; aspect-ratio:1; border-radius:50%;
+    background:rgba(255,255,255,.28); filter:blur(46px); top:-18%; right:-8%;
+  }
+  .work-thumb .frame{
+    position:absolute; z-index:1; width:130px; height:130px; border:1px solid rgba(255,255,255,.35);
+    border-radius:18px; bottom:-34px; left:-34px; transform:rotate(14deg);
+  }
+  .work-thumb .tag{
+    position:absolute; bottom:16px; left:16px; font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    background:rgba(10,10,11,.55); backdrop-filter:blur(6px); padding:6px 12px; border-radius:100px;
+  }
+  .work-body{ padding:26px 28px; display:flex; justify-content:space-between; align-items:center; gap:16px; }
+  .work-body h3{ font-size:22px; }
+  .work-body p{ font-size:13px; color:var(--ink-dim); margin:6px 0 0; }
+  .work-arrow{ width:40px; height:40px; border-radius:50%; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:background .3s,border-color .3s; }
+  .work-card:hover .work-arrow{ background:var(--accent); border-color:var(--accent); }
+  @media (max-width:700px){
+    #work-pin{ height:auto; }
+    #work-sticky{ position:relative; height:auto; padding:40px 0; }
+    .work-track{ overflow-x:auto; padding-left:6vw; scroll-snap-type:x mandatory; transform:none !important; }
+    .work-card{ scroll-snap-align:start; width:82vw; }
+  }
+
+  /* ---------- pricing ---------- */
+  #pricing{ padding:120px 0; border-top:1px solid var(--line); }
+  .price-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:60px; }
+  .price-card{ border:1px solid var(--line); border-radius:var(--radius); padding:40px 30px; display:flex; flex-direction:column; transition:border-color .4s, transform .4s var(--ease); }
+  .price-card:hover{ border-color:var(--accent); transform:translateY(-6px); }
+  .price-card.featured{ background:var(--bg-soft); position:relative; }
+  .price-tag{ position:absolute; top:-13px; right:26px; background:var(--accent); color:#161512; font-size:11px; padding:5px 12px; border-radius:100px; letter-spacing:.05em; }
+  .price-card h3{ font-size:22px; margin-bottom:6px; }
+  .price-card .price-note{ font-size:13px; color:var(--ink-dim); margin-bottom:22px; }
+  .price-card .price-num{ font-family:'Space Grotesk'; font-size:38px; margin-bottom:26px; }
+  .price-num small{ font-size:14px; color:var(--ink-dim); font-family:'Inter'; }
+  .price-list{ list-style:none; padding:0; margin:0 0 30px; display:flex; flex-direction:column; gap:13px; flex:1; }
+  .price-list li{ font-size:13.5px; color:var(--ink-dim); display:flex; gap:10px; align-items:flex-start; }
+  .price-list li::before{ content:'—'; color:var(--accent); flex-shrink:0; }
+  @media (max-width:900px){ .price-grid{ grid-template-columns:1fr; } }
+
+  /* ---------- about ---------- */
+  #about{ padding:120px 0; border-top:1px solid var(--line); }
+  .about-grid{ display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:center; }
+  .about-quote{ font-family:'Space Grotesk'; font-size:clamp(26px,3.2vw,40px); line-height:1.2; }
+  .about-quote .accent{ color:var(--accent); }
+  .about-text{ color:var(--ink-dim); font-size:15px; line-height:1.75; }
+  .about-text p{ margin:0 0 18px; }
+  .about-photos{ position:relative; margin-top:36px; height:300px; }
+  .about-photos .ph{ position:absolute; border-radius:18px; object-fit:cover; box-shadow:0 24px 50px rgba(0,0,0,.45); }
+  .about-photos .ph-main{ width:70%; height:100%; top:0; left:0; }
+  .about-photos .ph-accent{ width:48%; height:62%; bottom:-32px; right:0; border:5px solid var(--bg); }
+  @media (max-width:800px){ .about-grid{ grid-template-columns:1fr; } .about-photos{ margin-bottom:50px; } }
+
+  /* ---------- CTA ---------- */
+  #cta{ padding:160px 0; text-align:center; position:relative; overflow:hidden; border-top:1px solid var(--line); }
+  #cta-canvas{ position:absolute; inset:0; opacity:.6; }
+  #cta .wrap{ position:relative; z-index:2; }
+  #cta h2{ font-size:clamp(38px,7vw,96px); margin-bottom:34px; }
+  #cta .btn{ padding:18px 34px; font-size:16px; }
+  #cta .email{ margin-top:26px; display:inline-block; color:var(--ink-dim); font-size:14px; }
+  #cta .email:hover{ color:var(--accent); }
+
+  /* ---------- footer ---------- */
+  footer{ padding:60px 0 34px; border-top:1px solid var(--line); }
+  .footer-top{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:40px; margin-bottom:60px; }
+  .footer-col h4{ font-size:12px; letter-spacing:.15em; text-transform:uppercase; color:var(--ink-dim); margin-bottom:18px; font-weight:500; }
+  .footer-col a{ display:block; font-size:14.5px; padding:5px 0; color:var(--ink-dim); transition:color .3s; }
+  .footer-col a:hover{ color:var(--ink); }
+  .footer-bottom{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; font-size:12.5px; color:var(--ink-dim); border-top:1px solid var(--line); padding-top:26px; }
+
+  /* helper */
+  .note-badge{
+    display:inline-block; font-size:11px; color:var(--ink-dim); border:1px dashed var(--line); border-radius:100px; padding:4px 10px; margin-top:10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+
+<div id="preloader">
+  <svg viewBox="0 0 64 64"><path d="M22 42 L22 18 A10 10 0 1 1 33 27 L44 38 M27 33 L20 40 M31 37 L26 42"/></svg>
+  <div class="pct" id="preloaderPct">0%</div>
+</div>
+
+<header id="siteHeader">
+  <div class="wrap">
+    <a href="#hero" class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="12" r="4"/><path d="M11 12 H21 M17 12 V15 M20 12 V14.5"/></svg>
+      RAKTAS
+    </a>
+    <nav class="links">
+      <a href="#services" data-i18n="nav.services">Paslaugos</a>
+      <a href="#work-pin" data-i18n="nav.work">Darbai</a>
+      <a href="#process" data-i18n="nav.process">Procesas</a>
+      <a href="#about" data-i18n="nav.about">Apie</a>
+      <a href="#cta" data-i18n="nav.contact">Kontaktai</a>
+    </nav>
+    <div class="nav-right">
+      <div class="lang-switch">
+        <button data-lang="lt" id="langLt">LT</button>
+        <button data-lang="en" id="langEn">EN</button>
+      </div>
+      <a href="#cta" class="btn" data-cursor="hover">
+        <span data-i18n="nav.cta">Pradėkime</span>
+        <svg class="btn-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12 L12 2 M5 2 H12 V9"/></svg>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <nav style="display:flex; flex-direction:column; align-items:center; gap:30px;">
+    <a href="#services" data-i18n="nav.services">Paslaugos</a>
+    <a href="#work-pin" data-i18n="nav.work">Darbai</a>
+    <a href="#process" data-i18n="nav.process">Procesas</a>
+    <a href="#about" data-i18n="nav.about">Apie</a>
+    <a href="#cta" data-i18n="nav.contact">Kontaktai</a>
+  </nav>
+  <div class="lang-switch">
+    <button data-lang="lt" id="mLangLt">LT</button>
+    <button data-lang="en" id="mLangEn">EN</button>
+  </div>
+</div>
+
+<main>
+
+  <!-- HERO -->
+  <section id="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-corner tl"></div>
+    <div class="hero-corner tr"></div>
+    <div class="hero-corner bl"></div>
+    <div class="hero-corner br"></div>
+    <div class="hero-badge">
+      <svg id="badgeSpin" viewBox="0 0 120 120">
+        <defs><path id="badgePath" d="M 60,60 m -46,0 a 46,46 0 1,1 92,0 a 46,46 0 1,1 -92,0"/></defs>
+        <text><textPath href="#badgePath" startOffset="0%" data-i18n="hero.badge">WEB DIZAINO STUDIJA · RAKTAS · </textPath></text>
+      </svg>
+      <div class="badge-center">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="7" cy="12" r="4"/><path d="M11 12 H21 M17 12 V15 M20 12 V14.5"/></svg>
+      </div>
+    </div>
+    <div class="wrap">
+      <div class="hero-top">
+        <div class="eyebrow" data-i18n="hero.eyebrow">Svetainių dizaino studija</div>
+        <p data-i18n="hero.topnote">Vilnius, Lietuva — dirbame su prekės ženklais visame pasaulyje.</p>
+      </div>
+
+      <h1 class="hero-title" id="heroTitle">
+        <span class="line"><span class="word" data-i18n="hero.line1">Kiekvienam prekės</span></span>
+        <span class="line"><span class="word" data-i18n="hero.line2">ženklui — savas</span></span>
+        <span class="line"><span class="word" data-i18n="hero.line3"><span class="accent-serif">raktas.</span></span></span>
+      </h1>
+
+      <div class="hero-sub-row">
+        <p class="hero-sub reveal" data-i18n="hero.sub">Kuriame svetaines, kurios atrakina augimą — dizainas, kodas ir judesys vienoje vietoje.</p>
+        <div class="scroll-cue reveal">
+          <span data-i18n="hero.scroll">Slinkite</span>
+          <div class="line-anim"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-band">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow" data-i18n="feat.eyebrow">Kodėl Raktas</div>
+          <h2 data-i18n="feat.title">Dizainas, kuris dirba tiek pat, kiek ir atrodo gerai.</h2>
+        </div>
+        <p class="lead" data-i18n="feat.lead">Trys principai, kurių laikomės kiekviename projekte — nuo pirmo eskizo iki paleidimo.</p>
+      </div>
+
+      <div class="feature-grid reveal">
+        <div class="feature-card">
+          <div class="num">01<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17 L10 4 L14 12 L11 12 L14 20 Z"/></svg></div>
+          <h3 data-i18n="feat.c1.title">Dizainas be kompromisų</h3>
+          <p data-i18n="feat.c1.text">Kiekvienas ekranas piešiamas individualiai — jokių šablonų, jokių atsitiktinių sprendimų.</p>
+        </div>
+        <div class="feature-card">
+          <div class="num">02<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 L2 12 L8 18 M16 6 L22 12 L16 18"/></svg></div>
+          <h3 data-i18n="feat.c2.title">Šiuolaikinės technologijos</h3>
+          <p data-i18n="feat.c2.text">Naudojame tuos pačius įrankius, kuriais dirba geriausios pasaulio produktų komandos.</p>
+        </div>
+        <div class="feature-card">
+          <div class="num">03<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 L4 14 H11 L10 21 L20 9 H13 Z"/></svg></div>
+          <h3 data-i18n="feat.c3.title">Greitis ir tvarka</h3>
+          <p data-i18n="feat.c3.text">Optimizuojame kiekvieną detalę, kad svetainė krautųsi akimirksniu ir jaustųsi sklandi.</p>
+        </div>
+      </div>
+
+      <div class="stat-row reveal">
+        <div class="stat"><div class="stat-num"><span class="counter" data-target="100">0</span><span>%</span></div><div class="stat-label" data-i18n="feat.s1">individualaus dizaino</div></div>
+        <div class="stat"><div class="stat-num"><span class="counter" data-target="0">0</span></div><div class="stat-label" data-i18n="feat.s2">naudotų šablonų</div></div>
+        <div class="stat"><div class="stat-num"><span class="counter" data-target="1">0</span></div><div class="stat-label" data-i18n="feat.s3">atsakinga komanda projektui</div></div>
+        <div class="stat"><div class="stat-num"><span class="counter" data-target="48">0</span><span>h</span></div><div class="stat-label" data-i18n="feat.s4">atsakymo laikas į užklausą</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section id="services">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow" data-i18n="serv.eyebrow">Paslaugos</div>
+          <h2 data-i18n="serv.title">Viskas, ko reikia skaitmeniniam prekės ženklui.</h2>
+        </div>
+        <p class="lead" data-i18n="serv.lead">Nuo pirmo eskizo iki paleidimo — ir toliau.</p>
+      </div>
+
+      <div id="serviceList">
+        <div class="service-row reveal" data-grad="linear-gradient(135deg,#d9a54a,#8a6bd1)">
+          <div class="s-left"><span class="s-num">01</span><svg class="s-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5 H21"/><circle cx="6" cy="6.25" r=".4" fill="currentColor" stroke="none"/></svg><h3 data-i18n="serv.s1.title">UX/UI dizainas</h3></div>
+          <p class="s-desc" data-i18n="serv.s1.text">Individualus interfeisas, sukurtas konversijoms ir aiškiai vartotojo patirčiai.</p>
+        </div>
+        <div class="service-row reveal" data-grad="linear-gradient(135deg,#8a6bd1,#4a6fd9)">
+          <div class="s-left"><span class="s-num">02</span><svg class="s-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 L2 12 L8 18 M16 6 L22 12 L16 18"/></svg><h3 data-i18n="serv.s2.title">Svetainių kūrimas</h3></div>
+          <p class="s-desc" data-i18n="serv.s2.text">Nuo greitų no-code sprendimų iki pilno kodo sudėtingiems projektams.</p>
+        </div>
+        <div class="service-row reveal" data-grad="linear-gradient(135deg,#4a9fd9,#4ad9b6)">
+          <div class="s-left"><span class="s-num">03</span><svg class="s-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><h3 data-i18n="serv.s3.title">El. parduotuvės</h3></div>
+          <p class="s-desc" data-i18n="serv.s3.text">Parduotuvės, sukurtos konversijai — nuo katalogo iki mokėjimų.</p>
+        </div>
+        <div class="service-row reveal" data-grad="linear-gradient(135deg,#d94a6f,#d9a54a)">
+          <div class="s-left"><span class="s-num">04</span><svg class="s-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21l4-1 11-11-3-3L4 17l-1 4z"/></svg><h3 data-i18n="serv.s4.title">Prekės ženklo identitetas</h3></div>
+          <p class="s-desc" data-i18n="serv.s4.text">Vizualinė kalba, kuri lieka atmintyje ir veikia visuose kanaluose.</p>
+        </div>
+        <div class="service-row reveal" data-grad="linear-gradient(135deg,#4ad9a0,#4a7fd9)">
+          <div class="s-left"><span class="s-num">05</span><svg class="s-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20 M8 10h4 M10 8v4"/></svg><h3 data-i18n="serv.s5.title">SEO ir sparta</h3></div>
+          <p class="s-desc" data-i18n="serv.s5.text">Techninis SEO ir optimizacija, kad svetainė būtų matoma ir greita.</p>
+        </div>
+        <div class="service-row reveal" data-grad="linear-gradient(135deg,#a54ad9,#d94aa0)">
+          <div class="s-left"><span class="s-num">06</span><svg class="s-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8 M15 7h6v6"/></svg><h3 data-i18n="serv.s6.title">Palaikymas ir augimas</h3></div>
+          <p class="s-desc" data-i18n="serv.s6.text">Nuolatinis dizaino ir funkcionalumo tobulinimas po paleidimo.</p>
+        </div>
+      </div>
+    </div>
+    <div class="service-preview" id="servicePreview">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14 M13 6l6 6-6 6"/></svg>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="process">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow" data-i18n="proc.eyebrow">Procesas</div>
+          <h2 data-i18n="proc.title">Keturi žingsniai iki paleidimo.</h2>
+        </div>
+      </div>
+      <div class="process-grid">
+        <div class="process-step reveal"><div class="process-dot">01</div><h3 data-i18n="proc.s1.title">Atradimas</h3><p data-i18n="proc.s1.text">Analizuojame verslą, auditoriją ir konkurentus, kad suprastume tikslą.</p></div>
+        <div class="process-step reveal"><div class="process-dot">02</div><h3 data-i18n="proc.s2.title">Dizainas</h3><p data-i18n="proc.s2.text">Kuriame vizualinę koncepciją ir interaktyvų prototipą.</p></div>
+        <div class="process-step reveal"><div class="process-dot">03</div><h3 data-i18n="proc.s3.title">Kūrimas</h3><p data-i18n="proc.s3.text">Programuojame, testuojame ir derinamės prie visų įrenginių.</p></div>
+        <div class="process-step reveal"><div class="process-dot">04</div><h3 data-i18n="proc.s4.title">Paleidimas</h3><p data-i18n="proc.s4.text">Paleidžiame svetainę ir toliau stebime rezultatus.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WORK -->
+  <section id="work-pin">
+    <div id="work-sticky">
+      <div class="wrap work-head">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow" data-i18n="work.eyebrow">Darbai</div>
+            <h2 data-i18n="work.title">Konceptualūs projektų pavyzdžiai.</h2>
+          </div>
+          <p class="lead" data-i18n="work.lead">Realūs projektai bus pridėti čia — šie yra iliustraciniai.</p>
+        </div>
+      </div>
+      <div class="work-track" id="workTrack">
+        <!-- work cards injected/duplicated via JS-friendly static markup -->
+        <div class="work-card">
+          <a class="work-thumb" href="https://cleenz.lt" target="_blank" rel="noopener" aria-label="Atverti cleenz.lt"><iframe src="https://cleenz.lt/" tabindex="-1" aria-hidden="true"></iframe><div class="frame"></div><span class="work-idx work-idx-real" data-i18n="work.c1.badge">Realus projektas</span><span class="tag">cleenz.lt</span></a>
+          <div class="work-body"><div><h3 data-i18n="work.c1.title">Cleenz</h3><p data-i18n="work.c1.text">Automobilių detailingo centras — realus klientas</p></div><a class="work-arrow" href="https://cleenz.lt" target="_blank" rel="noopener" aria-label="Atverti cleenz.lt">→</a></div>
+        </div>
+        <div class="work-card">
+          <div class="work-thumb"><iframe src="https://incomparable-custard-fcbbc9.netlify.app/s2.html" tabindex="-1" aria-hidden="true"></iframe><div class="frame"></div><span class="work-idx">02</span><span class="tag">Branding · UI</span></div>
+          <div class="work-body"><div><h3 data-i18n="work.c2.title">Projektas Nr. 02</h3><p data-i18n="work.c2.text">Prekės ženklo identitetas — konceptas</p></div><div class="work-arrow">→</div></div>
+        </div>
+        <div class="work-card">
+          <div class="work-thumb"><iframe src="https://incomparable-custard-fcbbc9.netlify.app/s3.html" tabindex="-1" aria-hidden="true"></iframe><div class="frame"></div><span class="work-idx">03</span><span class="tag">E-commerce</span></div>
+          <div class="work-body"><div><h3 data-i18n="work.c3.title">Projektas Nr. 03</h3><p data-i18n="work.c3.text">El. parduotuvė — konceptas</p></div><div class="work-arrow">→</div></div>
+        </div>
+        <div class="work-card">
+          <div class="work-thumb"><iframe src="https://incomparable-custard-fcbbc9.netlify.app/s4.html" tabindex="-1" aria-hidden="true"></iframe><div class="frame"></div><span class="work-idx">04</span><span class="tag">Landing page</span></div>
+          <div class="work-body"><div><h3 data-i18n="work.c4.title">Projektas Nr. 04</h3><p data-i18n="work.c4.text">Produkto pristatymas — konceptas</p></div><div class="work-arrow">→</div></div>
+        </div>
+        <div class="work-card">
+          <div class="work-thumb"><iframe src="https://incomparable-custard-fcbbc9.netlify.app/s5.html" tabindex="-1" aria-hidden="true"></iframe><div class="frame"></div><span class="work-idx">05</span><span class="tag">SEO · Performance</span></div>
+          <div class="work-body"><div><h3 data-i18n="work.c5.title">Projektas Nr. 05</h3><p data-i18n="work.c5.text">Svetainės redizainas — konceptas</p></div><div class="work-arrow">→</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow" data-i18n="price.eyebrow">Kaina</div>
+          <h2 data-i18n="price.title">Pasirinkite tinkamiausią startą.</h2>
+        </div>
+        <p class="lead" data-i18n="price.lead">Orientacinės kainos — galutinė priklauso nuo apimties.</p>
+      </div>
+      <div class="price-grid">
+        <div class="price-card reveal">
+          <h3 data-i18n="price.p1.title">Landing page</h3>
+          <div class="price-note" data-i18n="price.p1.note">Kai reikia greito rezultato</div>
+          <div class="price-num">€900<small> / nuo</small></div>
+          <ul class="price-list">
+            <li data-i18n="price.p1.f1">Struktūra ir prototipas</li>
+            <li data-i18n="price.p1.f2">Individualus dizainas</li>
+            <li data-i18n="price.p1.f3">Animacijos ir mikro-interakcijos</li>
+            <li data-i18n="price.p1.f4">Užklausų forma</li>
+          </ul>
+          <a href="#cta" class="btn ghost" data-cursor="hover"><span data-i18n="price.cta">Užklausti</span></a>
+        </div>
+        <div class="price-card featured reveal">
+          <span class="price-tag" data-i18n="price.popular">Dažniausias pasirinkimas</span>
+          <h3 data-i18n="price.p2.title">Korporacinė svetainė</h3>
+          <div class="price-note" data-i18n="price.p2.note">Kai svarbus įvaizdis</div>
+          <div class="price-num">€2400<small> / nuo</small></div>
+          <ul class="price-list">
+            <li data-i18n="price.p2.f1">10–15 puslapių struktūra</li>
+            <li data-i18n="price.p2.f2">Individualus dizainas ir animacijos</li>
+            <li data-i18n="price.p2.f3">CMS valdymo panelė</li>
+            <li data-i18n="price.p2.f4">SEO pagrindai ir analitika</li>
+          </ul>
+          <a href="#cta" class="btn" data-cursor="hover"><span data-i18n="price.cta">Užklausti</span></a>
+        </div>
+        <div class="price-card reveal">
+          <h3 data-i18n="price.p3.title">El. parduotuvė</h3>
+          <div class="price-note" data-i18n="price.p3.note">Kai daug prekių</div>
+          <div class="price-num">€3900<small> / nuo</small></div>
+          <ul class="price-list">
+            <li data-i18n="price.p3.f1">Katalogas ir mokėjimai</li>
+            <li data-i18n="price.p3.f2">CRM integracija</li>
+            <li data-i18n="price.p3.f3">Admin panelė</li>
+            <li data-i18n="price.p3.f4">Analitika ir konversijų sekimas</li>
+          </ul>
+          <a href="#cta" class="btn ghost" data-cursor="hover"><span data-i18n="price.cta">Užklausti</span></a>
+        </div>
+      </div>
+      <div class="note-badge" data-i18n="price.disclaimer">* Kainos preliminarios, patvirtinamos po projekto apimties įvertinimo.</div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="wrap about-grid">
+      <div class="reveal">
+        <div class="eyebrow" data-i18n="about.eyebrow">Apie Raktas</div>
+        <p class="about-quote" style="margin-top:20px" data-i18n="about.quote">Raktas — tai <span class="accent">detalė</span>, kuri atrakina duris. Mes kuriame tokias svetaines.</p>
+        <div class="about-photos">
+          <img class="ph ph-main" src="images/photo-design.png" alt="Dizaino procesas">
+          <img class="ph ph-accent" src="images/photo-code.png" alt="Programavimo procesas">
+        </div>
+      </div>
+      <div class="about-text reveal">
+        <p data-i18n="about.p1">Esame maža, bet įsigilinanti komanda: dizaineriai ir programuotojai, kurie tiki, kad gera svetainė yra kruopštaus mąstymo, o ne šablonų, rezultatas.</p>
+        <p data-i18n="about.p2">Kiekvienas projektas prasideda nuo klausimo „kodėl“ — tik tada pereiname prie „kaip atrodo“. Taip gimsta svetainės, kurios ne tik gražios, bet ir dirba jūsų verslui.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta">
+    <canvas id="cta-canvas"></canvas>
+    <div class="wrap">
+      <div class="eyebrow" style="justify-content:center" data-i18n="cta.eyebrow">Pradėkime</div>
+      <h2 class="reveal" data-i18n="cta.title" style="margin-top:20px">Pasiruošę atrakinti savo prekės ženklą?</h2>
+      <a href="mailto:hello@raktas.lt" class="btn reveal" data-cursor="hover">
+        <span data-i18n="cta.button">Parašykite mums</span>
+        <svg class="btn-arrow" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12 L12 2 M5 2 H12 V9"/></svg>
+      </a>
+      <a href="mailto:hello@raktas.lt" class="email">hello@raktas.lt</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="logo" style="font-size:22px">RAKTAS</div>
+      <div class="footer-col">
+        <h4 data-i18n="foot.nav">Navigacija</h4>
+        <a href="#services" data-i18n="nav.services">Paslaugos</a>
+        <a href="#work-pin" data-i18n="nav.work">Darbai</a>
+        <a href="#about" data-i18n="nav.about">Apie</a>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="foot.contact">Kontaktai</h4>
+        <a href="mailto:hello@raktas.lt">hello@raktas.lt</a>
+        <a href="#" data-i18n="foot.phone">+370 000 00000</a>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="foot.social">Socialiniai tinklai</h4>
+        <a href="#">Instagram</a>
+        <a href="#">LinkedIn</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Raktas. <span data-i18n="foot.rights">Visos teisės saugomos.</span></span>
+      <span data-i18n="foot.made">Vilnius, Lietuva</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+/* ================= I18N ================= */
+const I18N = {
+  lt: {
+    "nav.services":"Paslaugos","nav.work":"Darbai","nav.process":"Procesas","nav.about":"Apie","nav.contact":"Kontaktai","nav.cta":"Pradėkime",
+    "hero.eyebrow":"Svetainių dizaino studija","hero.topnote":"Vilnius, Lietuva — dirbame su prekės ženklais visame pasaulyje.",
+    "hero.line1":"Kiekvienam prekės","hero.line2":"ženklui — savas","hero.line3":'<span class="accent-serif">raktas.</span>',
+    "hero.sub":"Kuriame svetaines, kurios atrakina augimą — dizainas, kodas ir judesys vienoje vietoje.","hero.scroll":"Slinkite",
+    "hero.badge":"WEB DIZAINO STUDIJA · RAKTAS · ",
+    "feat.eyebrow":"Kodėl Raktas","feat.title":"Dizainas, kuris dirba tiek pat, kiek ir atrodo gerai.","feat.lead":"Trys principai, kurių laikomės kiekviename projekte — nuo pirmo eskizo iki paleidimo.",
+    "feat.c1.title":"Dizainas be kompromisų","feat.c1.text":"Kiekvienas ekranas piešiamas individualiai — jokių šablonų, jokių atsitiktinių sprendimų.",
+    "feat.c2.title":"Šiuolaikinės technologijos","feat.c2.text":"Naudojame tuos pačius įrankius, kuriais dirba geriausios pasaulio produktų komandos.",
+    "feat.c3.title":"Greitis ir tvarka","feat.c3.text":"Optimizuojame kiekvieną detalę, kad svetainė krautųsi akimirksniu ir jaustųsi sklandi.",
+    "feat.s1":"individualaus dizaino","feat.s2":"naudotų šablonų","feat.s3":"atsakinga komanda projektui","feat.s4":"valandų atsakymo laikas",
+    "serv.eyebrow":"Paslaugos","serv.title":"Viskas, ko reikia skaitmeniniam prekės ženklui.","serv.lead":"Nuo pirmo eskizo iki paleidimo — ir toliau.",
+    "serv.s1.title":"UX/UI dizainas","serv.s1.text":"Individualus interfeisas, sukurtas konversijoms ir aiškiai vartotojo patirčiai.",
+    "serv.s2.title":"Svetainių kūrimas","serv.s2.text":"Nuo greitų no-code sprendimų iki pilno kodo sudėtingiems projektams.",
+    "serv.s3.title":"El. parduotuvės","serv.s3.text":"Parduotuvės, sukurtos konversijai — nuo katalogo iki mokėjimų.",
+    "serv.s4.title":"Prekės ženklo identitetas","serv.s4.text":"Vizualinė kalba, kuri lieka atmintyje ir veikia visuose kanaluose.",
+    "serv.s5.title":"SEO ir sparta","serv.s5.text":"Techninis SEO ir optimizacija, kad svetainė būtų matoma ir greita.",
+    "serv.s6.title":"Palaikymas ir augimas","serv.s6.text":"Nuolatinis dizaino ir funkcionalumo tobulinimas po paleidimo.",
+    "proc.eyebrow":"Procesas","proc.title":"Keturi žingsniai iki paleidimo.",
+    "proc.s1.title":"Atradimas","proc.s1.text":"Analizuojame verslą, auditoriją ir konkurentus, kad suprastume tikslą.",
+    "proc.s2.title":"Dizainas","proc.s2.text":"Kuriame vizualinę koncepciją ir interaktyvų prototipą.",
+    "proc.s3.title":"Kūrimas","proc.s3.text":"Programuojame, testuojame ir derinamės prie visų įrenginių.",
+    "proc.s4.title":"Paleidimas","proc.s4.text":"Paleidžiame svetainę ir toliau stebime rezultatus.",
+    "work.eyebrow":"Darbai","work.title":"Darbai, kuriais didžiuojamės.","work.lead":"Pirmasis — realus kliento projektas, likę yra iliustraciniai pavyzdžiai.",
+    "work.c1.badge":"Realus projektas","work.c1.title":"Cleenz","work.c1.text":"Automobilių detailingo centras — realus klientas",
+    "work.c2.title":"ROOT Coffee","work.c2.text":"Kavos prekės ženklo svetainė — konceptas",
+    "work.c3.title":"URBN Store","work.c3.text":"Sportbačių el. parduotuvė — konceptas",
+    "work.c4.title":"Flowly","work.c4.text":"SaaS produkto pristatymo puslapis — konceptas",
+    "work.c5.title":"Nordic Realty","work.c5.text":"Nekilnojamojo turto svetainės redizainas — konceptas",
+    "price.eyebrow":"Kaina","price.title":"Pasirinkite tinkamiausią startą.","price.lead":"Orientacinės kainos — galutinė priklauso nuo apimties.",
+    "price.p1.title":"Landing page","price.p1.note":"Kai reikia greito rezultato",
+    "price.p1.f1":"Struktūra ir prototipas","price.p1.f2":"Individualus dizainas","price.p1.f3":"Animacijos ir mikro-interakcijos","price.p1.f4":"Užklausų forma",
+    "price.popular":"Dažniausias pasirinkimas","price.p2.title":"Korporacinė svetainė","price.p2.note":"Kai svarbus įvaizdis",
+    "price.p2.f1":"10–15 puslapių struktūra","price.p2.f2":"Individualus dizainas ir animacijos","price.p2.f3":"CMS valdymo panelė","price.p2.f4":"SEO pagrindai ir analitika",
+    "price.p3.title":"El. parduotuvė","price.p3.note":"Kai daug prekių",
+    "price.p3.f1":"Katalogas ir mokėjimai","price.p3.f2":"CRM integracija","price.p3.f3":"Admin panelė","price.p3.f4":"Analitika ir konversijų sekimas",
+    "price.cta":"Užklausti","price.disclaimer":"* Kainos preliminarios, patvirtinamos po projekto apimties įvertinimo.",
+    "about.eyebrow":"Apie Raktas","about.quote":'Raktas — tai <span class="accent-serif">detalė</span>, kuri atrakina duris. Mes kuriame tokias svetaines.',
+    "about.p1":"Esame maža, bet įsigilinanti komanda: dizaineriai ir programuotojai, kurie tiki, kad gera svetainė yra kruopštaus mąstymo, o ne šablonų, rezultatas.",
+    "about.p2":"Kiekvienas projektas prasideda nuo klausimo „kodėl“ — tik tada pereiname prie „kaip atrodo“. Taip gimsta svetainės, kurios ne tik gražios, bet ir dirba jūsų verslui.",
+    "cta.eyebrow":"Pradėkime","cta.title":"Pasiruošę atrakinti savo prekės ženklą?","cta.button":"Parašykite mums",
+    "foot.nav":"Navigacija","foot.contact":"Kontaktai","foot.social":"Socialiniai tinklai","foot.phone":"+370 000 00000","foot.rights":"Visos teisės saugomos.","foot.made":"Vilnius, Lietuva"
+  },
+  en: {
+    "nav.services":"Services","nav.work":"Work","nav.process":"Process","nav.about":"About","nav.contact":"Contact","nav.cta":"Let's talk",
+    "hero.eyebrow":"Web design studio","hero.topnote":"Vilnius, Lithuania — working with brands worldwide.",
+    "hero.line1":"Every brand","hero.line2":"deserves its own","hero.line3":'<span class="accent-serif">key.</span>',
+    "hero.sub":"We build websites that unlock growth — design, code and motion in one place.","hero.scroll":"Scroll",
+    "hero.badge":"WEB DESIGN STUDIO · RAKTAS · ",
+    "feat.eyebrow":"Why Raktas","feat.title":"Design that works as hard as it looks good.","feat.lead":"Three principles we hold to in every project — from first sketch to launch.",
+    "feat.c1.title":"Design without compromise","feat.c1.text":"Every screen is drawn on purpose — no templates, no arbitrary decisions.",
+    "feat.c2.title":"Modern technology","feat.c2.text":"We use the same tools the world's best product teams rely on.",
+    "feat.c3.title":"Speed and order","feat.c3.text":"We optimize every detail so the site loads instantly and feels effortless.",
+    "feat.s1":"custom design","feat.s2":"templates used","feat.s3":"dedicated team per project","feat.s4":"hour response time",
+    "serv.eyebrow":"Services","serv.title":"Everything a digital brand needs.","serv.lead":"From first sketch to launch — and beyond.",
+    "serv.s1.title":"UX/UI design","serv.s1.text":"Custom interfaces built for conversion and clear user experience.",
+    "serv.s2.title":"Website development","serv.s2.text":"From fast no-code builds to full custom code for complex projects.",
+    "serv.s3.title":"E-commerce","serv.s3.text":"Stores built to convert — from catalogue to checkout.",
+    "serv.s4.title":"Brand identity","serv.s4.text":"A visual language that's memorable and consistent across every channel.",
+    "serv.s5.title":"SEO & performance","serv.s5.text":"Technical SEO and optimization so the site is visible and fast.",
+    "serv.s6.title":"Support & growth","serv.s6.text":"Ongoing design and feature improvements after launch.",
+    "proc.eyebrow":"Process","proc.title":"Four steps to launch.",
+    "proc.s1.title":"Discover","proc.s1.text":"We analyze the business, audience and competitors to define the goal.",
+    "proc.s2.title":"Design","proc.s2.text":"We build the visual concept and an interactive prototype.",
+    "proc.s3.title":"Build","proc.s3.text":"We develop, test and fine-tune across every device.",
+    "proc.s4.title":"Launch","proc.s4.text":"We ship the site and keep tracking the results.",
+    "work.eyebrow":"Work","work.title":"Work we're proud of.","work.lead":"First one's a real client project — the rest are illustrative concepts.",
+    "work.c1.badge":"Real project","work.c1.title":"Cleenz","work.c1.text":"Car detailing studio — real client",
+    "work.c2.title":"ROOT Coffee","work.c2.text":"Coffee brand website — concept",
+    "work.c3.title":"URBN Store","work.c3.text":"Sneaker e-commerce store — concept",
+    "work.c4.title":"Flowly","work.c4.text":"SaaS product launch page — concept",
+    "work.c5.title":"Nordic Realty","work.c5.text":"Real estate website redesign — concept",
+    "price.eyebrow":"Pricing","price.title":"Choose the right starting point.","price.lead":"Indicative pricing — final quote depends on scope.",
+    "price.p1.title":"Landing page","price.p1.note":"When you need results fast",
+    "price.p1.f1":"Structure & prototype","price.p1.f2":"Custom design","price.p1.f3":"Animations & micro-interactions","price.p1.f4":"Lead capture form",
+    "price.popular":"Most popular","price.p2.title":"Corporate website","price.p2.note":"When brand image matters",
+    "price.p2.f1":"10–15 page structure","price.p2.f2":"Custom design & animation","price.p2.f3":"CMS admin panel","price.p2.f4":"SEO basics & analytics",
+    "price.p3.title":"E-commerce store","price.p3.note":"When you have many products",
+    "price.p3.f1":"Catalogue & checkout","price.p3.f2":"CRM integration","price.p3.f3":"Admin panel","price.p3.f4":"Analytics & conversion tracking",
+    "price.cta":"Get a quote","price.disclaimer":"* Prices are indicative and confirmed after scoping the project.",
+    "about.eyebrow":"About Raktas","about.quote":'Raktas is Lithuanian for <span class="accent-serif">key</span> — the detail that unlocks a door. We build websites that do the same.',
+    "about.p1":"We're a small, deeply-involved team of designers and developers who believe a great website is the result of careful thinking, not templates.",
+    "about.p2":"Every project starts with \"why\" — only then do we move to \"what it looks like\". That's how we build websites that aren't just beautiful, but work for your business.",
+    "cta.eyebrow":"Let's talk","cta.title":"Ready to unlock your brand?","cta.button":"Get in touch",
+    "foot.nav":"Navigation","foot.contact":"Contact","foot.social":"Social","foot.phone":"+370 000 00000","foot.rights":"All rights reserved.","foot.made":"Vilnius, Lithuania"
+  }
+};
+
+function applyLang(lang){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    const val = I18N[lang][key];
+    if(val !== undefined) el.innerHTML = val;
+  });
+  document.getElementById('langLt').classList.toggle('active', lang==='lt');
+  document.getElementById('langEn').classList.toggle('active', lang==='en');
+  const mLt = document.getElementById('mLangLt'), mEn = document.getElementById('mLangEn');
+  if(mLt && mEn){ mLt.classList.toggle('active', lang==='lt'); mEn.classList.toggle('active', lang==='en'); }
+  localStorage.setItem('raktas_lang', lang);
+  buildMarquee(lang);
+}
+
+function detectInitialLang(){
+  const saved = localStorage.getItem('raktas_lang');
+  if(saved) return saved;
+  const nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+  return nav.startsWith('lt') ? 'lt' : 'en';
+}
+
+function buildMarquee(lang){
+  const words = lang==='lt'
+    ? ["UX/UI DIZAINAS","SVETAINIŲ KŪRIMAS","BRANDINGAS","E-PARDUOTUVĖS","SEO","JUDESIO DIZAINAS"]
+    : ["UX/UI DESIGN","WEB DEVELOPMENT","BRANDING","E-COMMERCE","SEO","MOTION DESIGN"];
+  const track = document.getElementById('marqueeTrack');
+  const chunk = words.map((w,i)=>`<em>◆</em>${w}`).join('');
+  track.innerHTML = `<span>${chunk}</span><span>${chunk}</span>`;
+}
+
+let currentLang = detectInitialLang();
+applyLang(currentLang);
+document.getElementById('langLt').addEventListener('click', ()=>applyLang('lt'));
+document.getElementById('langEn').addEventListener('click', ()=>applyLang('en'));
+document.getElementById('mLangLt').addEventListener('click', ()=>applyLang('lt'));
+document.getElementById('mLangEn').addEventListener('click', ()=>applyLang('en'));
+
+/* ================= MOBILE NAV ================= */
+(function initMobileNav(){
+  const toggle = document.getElementById('navToggle');
+  const menu = document.getElementById('mobileMenu');
+  function closeMenu(){
+    menu.classList.remove('active');
+    toggle.classList.remove('active');
+    toggle.setAttribute('aria-expanded','false');
+    document.body.style.overflow = '';
+  }
+  function openMenu(){
+    menu.classList.add('active');
+    toggle.classList.add('active');
+    toggle.setAttribute('aria-expanded','true');
+    document.body.style.overflow = 'hidden';
+  }
+  toggle.addEventListener('click', ()=>{
+    if(menu.classList.contains('active')) closeMenu(); else openMenu();
+  });
+  menu.querySelectorAll('a').forEach(a=> a.addEventListener('click', closeMenu));
+  window.addEventListener('resize', ()=>{ if(window.innerWidth > 900) closeMenu(); });
+})();
+
+/* Feature-detect GSAP once — every optional enhancement below checks this
+   so a blocked/slow CDN never breaks core content or leaves it invisible. */
+const hasGSAP = typeof window.gsap !== 'undefined';
+const hasScrollTrigger = hasGSAP && typeof window.ScrollTrigger !== 'undefined';
+
+/* ================= PRELOADER (pure CSS/JS, no GSAP dependency) =================
+   Runs immediately instead of waiting for window.load: the script tag is the
+   last thing in <body>, so the DOM is already parsed by the time this runs.
+   This is a cosmetic intro animation, not a real loading indicator, so it
+   must never be gated behind slow/blocked third-party fonts or CDN scripts. */
+let preloadDone = false;
+(function startPreloader(){
+  let p = 0;
+  const pctEl = document.getElementById('preloaderPct');
+  const timer = setInterval(()=>{
+    p += Math.random()*18;
+    if(p>=100){ p=100; clearInterval(timer); setTimeout(finishPreload, 200); }
+    pctEl.textContent = Math.floor(p)+'%';
+  }, 110);
+})();
+// Safety net: never let anything hide the site for more than 4s.
+setTimeout(()=>{ if(!preloadDone) finishPreload(); }, 4000);
+
+function finishPreload(){
+  if(preloadDone) return;
+  preloadDone = true;
+  const pre = document.getElementById('preloader');
+  pre.style.transition = 'transform .9s cubic-bezier(.16,1,.3,1)';
+  pre.style.transform = 'translateY(-100%)';
+  setTimeout(()=>{ pre.style.display='none'; playHero(); }, 920);
+}
+
+/* ================= HERO ENTRANCE (CSS-driven, guaranteed to show) ================= */
+function playHero(){
+  document.getElementById('heroTitle').classList.add('ready');
+  document.querySelectorAll('.hero-sub, .scroll-cue').forEach(el=>el.classList.add('is-visible'));
+}
+
+/* ================= CUSTOM CURSOR ================= */
+const ring = document.getElementById('cursorRing');
+const dot = document.getElementById('cursorDot');
+let mx=0,my=0, rx=0, ry=0, cursorStarted=false;
+window.addEventListener('mousemove', e=>{
+  mx = e.clientX; my = e.clientY;
+  dot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
+  if(!cursorStarted){
+    cursorStarted = true;
+    rx = mx; ry = my; // snap ring to cursor on first move instead of easing in from the corner
+    ring.classList.add('active'); dot.classList.add('active');
+  }
+});
+window.addEventListener('mouseleave', ()=>{ ring.classList.remove('active'); dot.classList.remove('active'); });
+(function loop(){
+  rx += (mx-rx)*0.18; ry += (my-ry)*0.18;
+  ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('[data-cursor="hover"], .service-row, .work-card, .price-card').forEach(el=>{
+  el.addEventListener('mouseenter', ()=>ring.classList.add('hover'));
+  el.addEventListener('mouseleave', ()=>ring.classList.remove('hover'));
+});
+
+/* ================= IN-PAGE ANCHOR SCROLL (manual, not native) =================
+   Bug found during QA: clicking a nav link to #work-pin silently fails to
+   scroll at all (scrollY stays 0) even though the hash updates — while calling
+   el.scrollIntoView() directly on the same element works fine. Root cause is
+   GSAP ScrollTrigger's pin setup interfering with the browser's native
+   "jump to fragment" for whatever element is a pin trigger. Since every other
+   anchor happens to work natively, only #work-pin is provably broken, but we
+   handle every in-page anchor the same way here rather than leaving a trap for
+   the next id that becomes a pin trigger. */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', e=>{
+    const id = a.getAttribute('href').slice(1);
+    const target = id && document.getElementById(id);
+    if(!target) return; // let the browser handle bare "#" or missing targets
+    e.preventDefault();
+    // Not passing behavior:'smooth' here on purpose — html{scroll-behavior:smooth}
+    // (set globally above) already animates this, and explicitly requesting
+    // smooth behavior on this call was found to silently no-op in testing.
+    target.scrollIntoView({ block:'start' });
+    history.pushState(null, '', '#'+id);
+  });
+});
+
+/* ================= MAGNETIC BUTTONS ================= */
+if(hasGSAP){
+  document.querySelectorAll('.btn').forEach(btn=>{
+    btn.addEventListener('mousemove', e=>{
+      const r = btn.getBoundingClientRect();
+      const x = e.clientX - r.left - r.width/2;
+      const y = e.clientY - r.top - r.height/2;
+      gsap.to(btn, { x:x*0.3, y:y*0.4, duration:.4, ease:'power3.out' });
+    });
+    btn.addEventListener('mouseleave', ()=>gsap.to(btn, { x:0, y:0, duration:.5, ease:'elastic.out(1,0.4)' }));
+  });
+} else {
+  // CSS-only fallback: a gentle lift instead of the magnetic pull.
+  document.querySelectorAll('.btn').forEach(btn=>{
+    btn.style.transition = 'transform .3s ease';
+    btn.addEventListener('mouseenter', ()=>btn.style.transform='translateY(-2px)');
+    btn.addEventListener('mouseleave', ()=>btn.style.transform='translateY(0)');
+  });
+}
+
+/* ================= HEADER SCROLL STATE ================= */
+const header = document.getElementById('siteHeader');
+window.addEventListener('scroll', ()=>{
+  header.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+/* ================= SCROLL REVEALS ================= */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){ entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
+  });
+}, { threshold:.2 });
+document.querySelectorAll('.reveal, .process-step').forEach(el=>io.observe(el));
+
+/* ================= COUNTERS ================= */
+document.querySelectorAll('.counter').forEach(el=>{
+  const target = parseFloat(el.dataset.target);
+  const counterIO = new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        if(hasGSAP){
+          gsap.fromTo(el, { textContent:0 }, {
+            textContent:target, duration:1.6, ease:'power2.out', snap:{ textContent:1 },
+            onUpdate(){ el.textContent = Math.floor(el.textContent); }
+          });
+        } else {
+          // Vanilla count-up fallback, same visual result without GSAP.
+          const start = performance.now(), dur = 1200;
+          function step(now){
+            const p = Math.min(1, (now-start)/dur);
+            el.textContent = Math.floor(target * (1 - Math.pow(1-p, 3)));
+            if(p<1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        }
+        counterIO.unobserve(el);
+      }
+    });
+  }, { threshold:.5 });
+  counterIO.observe(el);
+});
+
+/* ================= SERVICE HOVER PREVIEW ================= */
+const preview = document.getElementById('servicePreview');
+document.querySelectorAll('.service-row').forEach(row=>{
+  row.addEventListener('mousemove', e=>{
+    preview.style.left = e.clientX+'px';
+    preview.style.top = e.clientY+'px';
+    preview.style.background = row.dataset.grad;
+  });
+  row.addEventListener('mouseenter', ()=>preview.classList.add('active'));
+  row.addEventListener('mouseleave', ()=>preview.classList.remove('active'));
+});
+
+/* ================= PORTFOLIO CARD TILT ================= */
+/* Vanilla JS, no GSAP dependency — a light 3D tilt following the cursor. */
+document.querySelectorAll('.work-card').forEach(card=>{
+  card.addEventListener('mousemove', e=>{
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `perspective(900px) rotateX(${(-py*6).toFixed(2)}deg) rotateY(${(px*8).toFixed(2)}deg) translateY(-4px)`;
+  });
+  card.addEventListener('mouseleave', ()=>{ card.style.transform = 'perspective(900px) rotateX(0) rotateY(0) translateY(0)'; });
+});
+
+/* ================= Pinned horizontal work gallery ================= */
+/* Uses GSAP ScrollTrigger when available; otherwise the CSS fallback further
+   up (overflow-x scroll-snap, already active under 700px) is applied to all
+   sizes so the gallery is always usable. */
+if(hasScrollTrigger){
+  try{
+    gsap.registerPlugin(ScrollTrigger);
+    (function initWorkPin(){
+      const track = document.getElementById('workTrack');
+      if(window.innerWidth < 700) return;
+      const getDistance = ()=> track.scrollWidth - window.innerWidth + 80;
+      gsap.to(track, {
+        x: ()=> -getDistance(),
+        ease:'none',
+        scrollTrigger:{
+          trigger:'#work-sticky',
+          start:'top top',
+          end:()=> '+='+ (getDistance()+window.innerHeight),
+          scrub:.6,
+          pin:true,
+          invalidateOnRefresh:true
+        }
+      });
+    })();
+
+    /* The pin position is calculated from layout measured at setup time.
+       Web fonts and images can still be loading then, which shifts page
+       height afterwards and desyncs the pin (sections visibly overlapping
+       while scrolling). Force GSAP to remeasure once, after things settle.
+
+       IMPORTANT: do NOT hook this to the work-thumb iframes' own 'load'
+       event. ScrollTrigger.refresh() detaches/reattaches the pinned
+       subtree as part of recalculating pin-spacer size, and moving an
+       <iframe> in the DOM makes the browser reload it — which fires that
+       same iframe's 'load' event again, calling refresh() again, forever.
+       That feedback loop was confirmed live: the 5 portfolio iframes were
+       reloading ~10x/second and got rate-limited (503) by Netlify. A
+       single guarded one-shot call avoids it entirely. */
+    let refreshed = false;
+    function refreshOnce(){
+      if(refreshed) return;
+      refreshed = true;
+      ScrollTrigger.refresh();
+    }
+    window.addEventListener('load', ()=> setTimeout(refreshOnce, 600));
+    if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> setTimeout(refreshOnce, 600));
+    setTimeout(refreshOnce, 3000); // absolute fallback if load/fonts events never settle
+  } catch(err){
+    console.warn('ScrollTrigger init failed, falling back to native scroll.', err);
+    enableWorkFallbackScroll();
+  }
+} else {
+  enableWorkFallbackScroll();
+}
+function enableWorkFallbackScroll(){
+  const sticky = document.getElementById('work-sticky');
+  const track = document.getElementById('workTrack');
+  const pin = document.getElementById('work-pin') || sticky.closest('section');
+  if(pin) pin.style.height = 'auto';
+  sticky.style.position = 'relative';
+  sticky.style.height = 'auto';
+  sticky.style.padding = '40px 0';
+  track.style.overflowX = 'auto';
+  track.style.scrollSnapType = 'x mandatory';
+  track.style.transform = 'none';
+}
+
+/* ================= HERO CANVAS: animated gradient mesh ================= */
+function initGradientCanvas(canvasId, palette, reactive){
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  let w,h;
+  function resize(){ w = canvas.width = canvas.offsetWidth; h = canvas.height = canvas.offsetHeight; }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const blobs = palette.map((color,i)=>({
+    color, r: Math.random()*260+220,
+    baseX: Math.random(), baseY: Math.random(),
+    speedX: (Math.random()*0.4+0.15) * (i%2?1:-1),
+    speedY: (Math.random()*0.4+0.15) * (i%2?-1:1),
+    t: Math.random()*100
+  }));
+
+  // Smoothed cursor offset (normalized -0.5..0.5), only applied when reactive=true.
+  let px=0, py=0;
+
+  function frame(){
+    ctx.clearRect(0,0,w,h);
+    ctx.globalCompositeOperation = 'lighter';
+    if(reactive && w){
+      const tx = (mx/window.innerWidth - 0.5);
+      const ty = (my/Math.max(window.innerHeight,1) - 0.5);
+      px += (tx-px)*0.04; py += (ty-py)*0.04;
+    }
+    blobs.forEach(b=>{
+      b.t += 0.0022;
+      const x = (0.5 + Math.sin(b.t*b.speedX*3 + b.baseX*6)*0.35 + px*0.18) * w;
+      const y = (0.5 + Math.cos(b.t*b.speedY*3 + b.baseY*6)*0.35 + py*0.18) * h;
+      const grad = ctx.createRadialGradient(x,y,0,x,y,b.r);
+      grad.addColorStop(0, b.color+'55');
+      grad.addColorStop(1, b.color+'00');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(x,y,b.r,0,Math.PI*2); ctx.fill();
+    });
+    requestAnimationFrame(frame);
+  }
+  frame();
+}
+initGradientCanvas('hero-canvas', ['#d9a54a','#8a6bd1','#4a6fd9'], true);
+initGradientCanvas('cta-canvas', ['#8a6bd1','#d9a54a'], false);
+</script>
+</body>
+</html>
