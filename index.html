@@ -1081,7 +1081,7 @@ document.querySelectorAll('.work-card').forEach(card=>{
 if(hasScrollTrigger){
   try{
     gsap.registerPlugin(ScrollTrigger);
-    (function initWorkPin(){
+    function initWorkPin(){
       const track = document.getElementById('workTrack');
       if(window.innerWidth < 700) return;
       const getDistance = ()=> track.scrollWidth - window.innerWidth + 80;
@@ -1097,30 +1097,42 @@ if(hasScrollTrigger){
           invalidateOnRefresh:true
         }
       });
-    })();
-
-    /* The pin position is calculated from layout measured at setup time.
-       Web fonts and images can still be loading then, which shifts page
-       height afterwards and desyncs the pin (sections visibly overlapping
-       while scrolling). Force GSAP to remeasure once, after things settle.
-
-       IMPORTANT: do NOT hook this to the work-thumb iframes' own 'load'
-       event. ScrollTrigger.refresh() detaches/reattaches the pinned
-       subtree as part of recalculating pin-spacer size, and moving an
-       <iframe> in the DOM makes the browser reload it — which fires that
-       same iframe's 'load' event again, calling refresh() again, forever.
-       That feedback loop was confirmed live: the 5 portfolio iframes were
-       reloading ~10x/second and got rate-limited (503) by Netlify. A
-       single guarded one-shot call avoids it entirely. */
-    let refreshed = false;
-    function refreshOnce(){
-      if(refreshed) return;
-      refreshed = true;
-      ScrollTrigger.refresh();
     }
-    window.addEventListener('load', ()=> setTimeout(refreshOnce, 600));
-    if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=> setTimeout(refreshOnce, 600));
-    setTimeout(refreshOnce, 3000); // absolute fallback if load/fonts events never settle
+
+    /* Pin sizing is measured from the page's layout at creation time — web
+       fonts and the portfolio iframes can still be settling then, which
+       shifts heights afterward and desyncs the pin (the next section,
+       #pricing, ends up scrolling up underneath the still-pinned work
+       section — a real, confirmed bug, not just a race).
+
+       The previous approach created the pin immediately and then called
+       ScrollTrigger.refresh() once later to "fix" the measurement. That
+       turned out to be unreliable: refresh() detaches/reattaches the
+       pinned subtree to recalculate spacer size, and since the work cards'
+       <iframe>s live inside that subtree, the reattach churn could race
+       with GSAP's own measurement and leave the reserved scroll space far
+       short of the pin's actual duration — reproduced live, where refresh()
+       left only ~674px of space for a pin that needed 2270px.
+
+       Fixing it at the source instead: don't create the pin at all until
+       the page has actually settled (window 'load' — which already waits
+       for the iframes — plus fonts.ready plus a short buffer), so the one
+       and only ScrollTrigger.create() call already has correct numbers and
+       never needs a corrective refresh() afterward. Until that point the
+       section simply renders as a normal static block (no pin, no
+       overlap) — a safe degraded state instead of a broken one. */
+    let started = false;
+    function startWorkPin(){
+      if(started) return;
+      started = true;
+      initWorkPin();
+    }
+    const loadDone = document.readyState === 'complete'
+      ? Promise.resolve()
+      : new Promise(res=> window.addEventListener('load', res, {once:true}));
+    const fontsDone = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+    Promise.all([loadDone, fontsDone]).then(()=> setTimeout(startWorkPin, 300));
+    setTimeout(startWorkPin, 5000); // absolute fallback if load/fonts never settle
   } catch(err){
     console.warn('ScrollTrigger init failed, falling back to native scroll.', err);
     enableWorkFallbackScroll();
