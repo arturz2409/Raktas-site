@@ -383,9 +383,13 @@ h1.hero-t .ln:nth-child(2) > span{ transition-delay:.17s; }
   border-radius:var(--r-pill); background:var(--accent-bright); color:#20170A;
   font-size:12px; font-weight:600; letter-spacing:.05em;
 }
+/* This is an <a>, so it must be made a block — an inline box collapses
+   aspect-ratio and the absolutely positioned iframe has nothing to size
+   against, which renders the whole case preview as a 0px sliver. */
 .case-shot{
-  position:relative; border-radius:var(--r-lg); overflow:hidden;
+  display:block; position:relative; border-radius:var(--r-lg); overflow:hidden;
   border:1px solid var(--line-dark); background:#0D0B09; aspect-ratio:16/9;
+  width:100%;
 }
 .case-shot iframe{
   position:absolute; top:0; left:0; width:1440px; height:900px; border:0;
@@ -414,9 +418,13 @@ h1.hero-t .ln:nth-child(2) > span{ transition-delay:.17s; }
 
 /* ---------- services ---------- */
 .srv{ border-top:1px solid var(--line); }
+/* Both flexible tracks are minmax(0,...) on purpose: a bare `1fr` is
+   minmax(auto,1fr), so a long heading's min-content width can push the
+   grid wider than its container and the right column then overflows the
+   viewport. Allowing the tracks to shrink below min-content prevents it. */
 .srv-row{
-  display:grid; grid-template-columns:56px 1fr minmax(0,380px); gap:28px;
-  align-items:center; padding:clamp(26px,3vw,40px) 0;
+  display:grid; grid-template-columns:48px minmax(0,1fr) minmax(0,340px); gap:28px;
+  align-items:center; padding:clamp(24px,2.6vw,36px) 0;
   border-bottom:1px solid var(--line); position:relative;
   transition:padding-left .5s var(--ease);
 }
@@ -427,7 +435,7 @@ h1.hero-t .ln:nth-child(2) > span{ transition-delay:.17s; }
 .srv-row:hover{ padding-left:22px; }
 .srv-row .sn{ font-family:'Instrument Sans',sans-serif; font-size:13px;
   color:var(--ink-3); letter-spacing:.08em; }
-.srv-row h3{ font-size:clamp(21px,2.6vw,34px); transition:color .4s var(--ease); }
+.srv-row h3{ font-size:clamp(20px,2.2vw,30px); transition:color .4s var(--ease); }
 .srv-row:hover h3{ color:var(--accent); }
 .srv-row p{ font-size:14.5px; color:var(--ink-2); line-height:1.6; }
 @media (max-width:860px){
