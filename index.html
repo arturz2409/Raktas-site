@@ -48,7 +48,9 @@
 }
 
 *,*::before,*::after{ box-sizing:border-box; }
-html{ -webkit-text-size-adjust:100%; }
+/* overflow-x on <body> alone does not stop the viewport itself from
+   scrolling sideways — the guard has to be on <html> too. */
+html{ -webkit-text-size-adjust:100%; overflow-x:hidden; }
 body{
   margin:0;
   background:var(--bg);
@@ -612,15 +614,6 @@ footer{ padding:clamp(52px,6vw,76px) 0 34px; border-top:1px solid var(--line); }
 /* ---------- mobile performance overrides ----------
    Everything below removes per-frame compositing work on touch devices.
    Desktop rendering is unchanged. */
-.case-shot.is-static{
-  background:linear-gradient(140deg,#241F19 0%,#12100D 58%,#0B0907 100%);
-}
-.case-static-label{
-  position:absolute; inset:0; z-index:2; display:grid; place-items:center;
-  font-family:'Instrument Sans',sans-serif; font-weight:500;
-  font-size:clamp(21px,6.5vw,30px); letter-spacing:-0.025em; color:var(--on-dark);
-}
-
 @media (max-width:900px), (hover:none) and (pointer:coarse){
   /* A blurred sticky bar makes Safari re-blur everything behind it on every
      scroll frame. A solid bar looks near-identical here and costs nothing. */
@@ -628,15 +621,21 @@ footer{ padding:clamp(52px,6vw,76px) 0 34px; border-top:1px solid var(--line); }
     background:var(--bg);
     backdrop-filter:none; -webkit-backdrop-filter:none;
   }
-  /* Continuously animating a 90px-blur shadow keeps a large layer
-     re-rasterising for the entire session. */
+  /* The drift/orbit motion stays — it is what makes the hero feel alive.
+     What changes is that both get their own compositing layer and a
+     cheaper shadow, so the browser transforms an existing texture instead
+     of re-rasterising a 90px blur on every frame. */
   .hero-vis .disc{
-    animation:none;
-    box-shadow:0 18px 40px -24px rgba(60,45,20,.30), inset 0 2px 4px rgba(255,255,255,.9);
+    box-shadow:0 26px 56px -28px rgba(60,45,20,.34), inset 0 2px 4px rgba(255,255,255,.9);
+    will-change:transform;
   }
-  .hero-vis .bit{ animation:none; }
-  .hero-vis .stem, .hero-vis .notch{ box-shadow:none; }
+  .hero-vis .bit{ will-change:transform; }
   .pc:hover{ transform:none; box-shadow:none; }
+  /* The hover wash bleeds 26px past the row on each side. On a narrow
+     screen that is wider than the page gutter, so it pushed the document
+     ~12px sideways. There is no hover on touch, so it is simply removed. */
+  .srv-row::before{ display:none; }
+  .srv-row:hover .sn, .srv-row:hover h3, .srv-row:hover p{ transform:none; }
   /* Nothing should hold a permanent compositing layer on a phone. */
   .ln-i, .hero-vis-in, .band-track{ will-change:auto; }
 }
@@ -1453,7 +1452,9 @@ document.addEventListener('keydown', function(e){
    nothing is pinned now.
    ===================================================================== */
 var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var useGsap = hasST && !REDUCED && !MOBILE;
+/* Phones keep the full animation set. What changes on mobile is HOW the
+   tweens are driven — see scrubIn(). */
+var useGsap = hasST && !REDUCED;
 
 if(!useGsap){
   var io = new IntersectionObserver(function(entries){
@@ -1525,20 +1526,6 @@ if(window.matchMedia('(pointer:fine)').matches &&
 var shot = document.getElementById('caseShot');
 if(shot){
   var frame = shot.querySelector('iframe');
-
-  /* An embedded live site is a second full page for the browser to lay out,
-     paint and composite — and this one sits inside a scaled transform, so
-     mobile Safari re-rasterises it. It was by far the heaviest single thing
-     on the page. Phones get a static panel and the same outbound link. */
-  if(MOBILE && frame){
-    frame.remove();
-    frame = null;
-    shot.classList.add('is-static');
-    var lbl = document.createElement('span');
-    lbl.className = 'case-static-label';
-    lbl.textContent = 'cleenz.lt ↗';
-    shot.appendChild(lbl);
-  }
 
   function fitFrame(){
     if(!frame) return;
@@ -1708,19 +1695,39 @@ function splitLines(el){
 
 function track(tw){ if(tw) splitTweens.push(tw); return tw; }
 
-/* One scrubbed tween per group. `stagger` inside a scrubbed tween spreads
-   the children across the scroll range, so they genuinely arrive one after
-   another as the wheel turns rather than all together on a trigger. */
+/* Desktop: one scrubbed tween per group. `stagger` inside a scrubbed tween
+   spreads the children across the scroll range, so they arrive one after
+   another as the wheel turns.
+
+   Mobile: the SAME animation, but played once on its own clock instead of
+   being scrubbed. This is the actual fix for the dropped frames. A scrubbed
+   trigger has to recompute progress and rewrite transforms on every scroll
+   event for the whole session — ~50 of them was the load. A `once:true`
+   trigger fires, plays for under a second, then ScrollTrigger disposes of
+   it, so steady-state scroll cost falls to zero while the motion is
+   visually the same. */
 function scrubIn(targets, opt){
   if(!targets || !targets.length) return null;
   opt = opt || {};
+  var trg = opt.trigger || targets[0];
+
+  if(MOBILE){
+    return track(gsap.fromTo(targets,
+      { scale: opt.scale || .88, y: opt.y == null ? 40 : opt.y, opacity: 0 },
+      { scale: 1, y: 0, opacity: 1, ease:'power3.out',
+        duration: opt.mDuration || .8,
+        stagger: opt.mStagger == null ? .07 : opt.mStagger,
+        scrollTrigger: { trigger: trg, start: opt.mStart || 'top 92%', once: true }
+      }));
+  }
+
   return track(gsap.fromTo(targets,
     { scale: opt.scale || .88, y: opt.y == null ? 40 : opt.y, opacity: 0 },
     { scale: 1, y: 0, opacity: 1, ease:'none',
       duration: opt.duration || 1,
       stagger: opt.stagger == null ? .5 : opt.stagger,
       scrollTrigger: {
-        trigger: opt.trigger || targets[0],
+        trigger: trg,
         start: opt.start || 'top 96%',
         end: opt.end || 'top 45%',
         scrub: opt.scrub == null ? .7 : opt.scrub
@@ -1764,23 +1771,33 @@ function buildDetailAnimations(){
       if(!kids.length) return;
       scrubIn(kids, {
         trigger: card, scale:.9, y:34, stagger:.26,
-        start:'top 97%', end:'top 55%'
+        start:'top 97%', end:'top 55%',
+        mStagger:.05
       });
     });
   });
 
-  /* service rows: number, title and description on their own offsets */
-  document.querySelectorAll('.srv-row').forEach(function(row){
-    scrubIn(row.querySelectorAll('.sn, h3, p'), {
-      trigger: row, scale:.93, y:26, stagger:.3,
-      start:'top 99%', end:'top 66%'
+  /* Service rows and FAQ items are each cheap on desktop but add up to a
+     dozen extra triggers. On mobile they collapse into one trigger per
+     group — same staggered look, a fraction of the bookkeeping. */
+  if(MOBILE){
+    scrubIn(document.querySelectorAll('.srv-row'), {
+      trigger:'.srv', scale:.95, y:26, mStagger:.06, mStart:'top 88%'
     });
-  });
-
-  /* FAQ questions, one per line of the list */
-  document.querySelectorAll('.qa > button').forEach(function(b){
-    scrubIn([b], { scale:.95, y:22, start:'top 99%', end:'top 74%' });
-  });
+    scrubIn(document.querySelectorAll('.qa'), {
+      trigger:'#faqList', scale:.97, y:20, mStagger:.05, mStart:'top 90%'
+    });
+  } else {
+    document.querySelectorAll('.srv-row').forEach(function(row){
+      scrubIn(row.querySelectorAll('.sn, h3, p'), {
+        trigger: row, scale:.93, y:26, stagger:.3,
+        start:'top 99%', end:'top 66%'
+      });
+    });
+    document.querySelectorAll('.qa > button').forEach(function(b){
+      scrubIn([b], { scale:.95, y:22, start:'top 99%', end:'top 74%' });
+    });
+  }
 
   /* case study meta columns */
   scrubIn(document.querySelectorAll('.case-meta .m'), {
@@ -1870,10 +1887,30 @@ if(useGsap){
       { scale:1, xPercent:0, opacity:1, ease:'none',
         scrollTrigger:{ trigger:'#caseShot', start:'top 95%', end:'top 38%', scrub:.7 } }
     );
-    gsap.from('.case-meta .m', {
-      x:-50, opacity:0, duration:.9, stagger:.09,
-      scrollTrigger:{ trigger:'.case-meta', start:'top 90%' }
+    /* .case-meta .m is intentionally NOT animated here — buildDetailAnimations
+       already owns it. Having both tweens write opacity made them fight. */
+  });
+
+  /* --- Mobile equivalents of the desktop-only motion ------------------
+     Only two scrubbed triggers survive on a phone (hero fade + hero visual),
+     because those read as "the page is alive" while you are still at the
+     top. Everything further down is one-shot. */
+  mm.add('(max-width: 860px)', function(){
+    gsap.to('.hero-grid > div:first-child', {
+      y:-48, opacity:0, ease:'none',
+      scrollTrigger:{ trigger:'#hero', start:'38% top', end:'bottom top', scrub:.6 }
     });
+    gsap.to('#heroVis', {
+      y:34, scale:.9, ease:'none',
+      scrollTrigger:{ trigger:'#hero', start:'38% top', end:'bottom top', scrub:.6 }
+    });
+    gsap.from('#heroVis', { scale:.86, opacity:0, duration:1.1, ease:'expo.out', delay:.1 });
+
+    gsap.fromTo('#caseShot',
+      { scale:.9, opacity:0 },
+      { scale:1, opacity:1, duration:.9, ease:'power3.out',
+        scrollTrigger:{ trigger:'#caseShot', start:'top 90%', once:true } }
+    );
   });
 
   /* --- Everything below runs at ALL widths ------------------------- */
