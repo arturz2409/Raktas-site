@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Privatumo politika — Raktas</title>
+<meta name="description" content="Raktas privatumo politika: kokius duomenis renkame, kodėl ir kokias teises turite.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#F1EFEA">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#F1EFEA; --bg-2:#E8E4DC; --ink:#12100E; --ink-2:#5F584F; --ink-3:#8A8279;
+  --line:rgba(18,16,14,.13); --line-strong:rgba(18,16,14,.24);
+  --accent:#8A5A14; --r:16px; --r-pill:100px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --container:min(760px, 90vw);
+}
+*,*::before,*::after{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; overflow-x:hidden; scroll-behavior:smooth; }
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  font-size:16px; line-height:1.7; -webkit-font-smoothing:antialiased;
+}
+::selection{ background:var(--ink); color:var(--bg); }
+a{ color:inherit; }
+h1,h2,h3{ font-family:'Instrument Sans','Inter',sans-serif; font-weight:500;
+  letter-spacing:-0.028em; line-height:1.1; margin:0; }
+.wrap{ width:var(--container); margin-inline:auto; }
+
+header{
+  position:sticky; top:0; z-index:10; padding:18px 0;
+  background:rgba(241,239,234,.9); backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px); border-bottom:1px solid var(--line);
+}
+header .wrap{ display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.logo{ display:flex; align-items:center; gap:9px; font-family:'Instrument Sans',sans-serif;
+  font-size:19px; font-weight:600; letter-spacing:-0.02em; text-decoration:none; }
+.logo svg{ width:21px; height:21px; }
+.langs{ display:flex; gap:2px; }
+.langs button{
+  background:none; border:none; cursor:pointer; padding:6px 10px; font:inherit;
+  font-size:12.5px; font-weight:500; border-radius:var(--r-pill); color:var(--ink-3);
+  transition:background .3s var(--ease), color .3s var(--ease);
+}
+.langs button.on{ background:var(--ink); color:var(--bg); }
+
+main{ padding:clamp(48px,7vw,88px) 0 clamp(60px,8vw,110px); }
+.eyebrow{ display:inline-flex; align-items:center; gap:10px; font-size:12px;
+  letter-spacing:.16em; text-transform:uppercase; font-weight:600; color:var(--accent); }
+.eyebrow::before{ content:''; width:20px; height:1px; background:currentColor; }
+h1{ font-size:clamp(32px,5.2vw,54px); margin:20px 0 14px; }
+.updated{ font-size:13.5px; color:var(--ink-3); margin-bottom:clamp(34px,4vw,52px); }
+h2{ font-size:clamp(20px,2.4vw,26px); margin:clamp(34px,4vw,48px) 0 14px;
+  padding-top:clamp(24px,3vw,34px); border-top:1px solid var(--line); }
+h2:first-of-type{ border-top:none; padding-top:0; }
+h3{ font-size:17px; margin:24px 0 10px; }
+p{ margin:0 0 15px; color:var(--ink-2); }
+ul{ margin:0 0 18px; padding-left:20px; color:var(--ink-2); }
+li{ margin-bottom:8px; }
+strong{ color:var(--ink); font-weight:600; }
+a.inline{ color:var(--accent); text-decoration:underline; text-underline-offset:2px; }
+
+.callout{ background:var(--bg-2); border:1px solid var(--line); border-radius:var(--r);
+  padding:22px 24px; margin:26px 0; }
+.callout p:last-child{ margin-bottom:0; }
+
+table{ width:100%; border-collapse:collapse; margin:8px 0 22px; font-size:14.5px; }
+th,td{ text-align:left; padding:11px 12px; border-bottom:1px solid var(--line);
+  vertical-align:top; color:var(--ink-2); }
+th{ color:var(--ink); font-weight:600; font-size:12px; letter-spacing:.1em;
+  text-transform:uppercase; }
+td:first-child{ color:var(--ink); font-weight:500; white-space:nowrap; }
+@media (max-width:560px){
+  table, thead, tbody, tr, th, td{ display:block; }
+  thead{ display:none; }
+  tr{ border-bottom:1px solid var(--line); padding:12px 0; }
+  th,td{ border:none; padding:3px 0; }
+  td:first-child{ font-weight:600; }
+}
+
+.back{
+  display:inline-flex; align-items:center; gap:9px; margin-top:clamp(40px,5vw,60px);
+  padding:14px 26px; border-radius:var(--r-pill); background:var(--ink); color:var(--bg);
+  text-decoration:none; font-size:15px; font-weight:500;
+  transition:background .3s var(--ease);
+}
+.back:hover{ background:var(--accent); }
+
+footer{ border-top:1px solid var(--line); padding:32px 0; font-size:12.5px;
+  color:var(--ink-3); }
+footer .wrap{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+footer a{ color:var(--ink-3); text-decoration:none; }
+footer a:hover{ color:var(--ink); }
+[hidden]{ display:none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a href="/" class="logo" aria-label="Raktas">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <circle cx="7" cy="12" r="4"/><path d="M11 12 H21 M17 12 V15 M20 12 V14.5"/>
+      </svg>
+      RAKTAS
+    </a>
+    <div class="langs">
+      <button type="button" data-l="lt" class="on">LT</button>
+      <button type="button" data-l="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ============================ LT ============================ -->
+  <article class="wrap" id="lt">
+    <div class="eyebrow">Teisinė informacija</div>
+    <h1>Privatumo politika</h1>
+    <p class="updated">Paskutinį kartą atnaujinta: 2026 m. rugpjūčio 2 d.</p>
+
+    <p>Ši politika paaiškina, kokius asmens duomenis renkame per svetainę <strong>raktas.lt</strong>, kodėl juos renkame, kiek laiko saugome ir kokias teises turite. Duomenis tvarkome pagal Bendrąjį duomenų apsaugos reglamentą (BDAR / GDPR).</p>
+
+    <h2>1. Kas yra duomenų valdytojas</h2>
+    <p>Duomenų valdytojas — <strong>Raktas</strong>, svetainių dizaino studija, veikianti Vilniuje, Lietuvoje.</p>
+    <p>Visais su duomenimis susijusiais klausimais rašykite: <a class="inline" href="mailto:hello@raktas.lt">hello@raktas.lt</a></p>
+
+    <div class="callout">
+      <p><strong>Trumpai:</strong> renkame tik tai, ką patys mums atsiunčiate per užklausos formą arba konfigūratorių. Nepardavinėjame ir neperduodame jūsų duomenų reklamos tikslais.</p>
+    </div>
+
+    <h2>2. Kokius duomenis renkame</h2>
+
+    <h3>2.1. Duomenys, kuriuos pateikiate pats</h3>
+    <p>Kai užpildote užklausos formą arba baigiate konfigūratorių, gauname:</p>
+    <ul>
+      <li>vardą;</li>
+      <li>el. pašto adresą ir (arba) telefono numerį;</li>
+      <li>jūsų pasirinktus atsakymus konfigūratoriuje (pvz., ar turite svetainę, ar reikia SEO);</li>
+      <li>laisvos formos komentarą, jei jį parašote.</li>
+    </ul>
+    <p>Svarbu: svetainėje nėra serverio, kuris priimtų formas. Paspaudus „Siųsti“, atsidaro jūsų pašto programa su paruoštu laišku — duomenys pas mus patenka tik tada, kai jūs patys tą laišką išsiunčiate.</p>
+
+    <h3>2.2. Techniniai duomenys</h3>
+    <p>Svetainė talpinama <strong>Vercel</strong> platformoje, kuri saugumo ir statistikos tikslais gali fiksuoti IP adresą, naršyklės tipą ir užklausos laiką. Šriftai užkraunami iš <strong>Google Fonts</strong>, o animacijų biblioteka — iš <strong>Cloudflare CDN</strong>; šios paslaugos mato jūsų IP adresą techniškai neišvengiamai.</p>
+
+    <h2>3. Slapukai</h2>
+    <p>Naudojame minimaliai slapukų ir panašių technologijų:</p>
+    <table>
+      <thead><tr><th>Tipas</th><th>Paskirtis</th><th>Saugojimas</th></tr></thead>
+      <tbody>
+        <tr><td>Būtinieji</td><td>Įsimena jūsų pasirinkimą dėl slapukų, kad nebeklaustume kaskart</td><td>Iki 12 mėn.</td></tr>
+        <tr><td>Analitiniai</td><td>Padeda suprasti, kurios svetainės dalys naudingos. Įjungiami tik jums sutikus</td><td>Iki 24 mėn.</td></tr>
+      </tbody>
+    </table>
+    <p>Jūsų pasirinkimas saugomas jūsų pačių naršyklėje (<code>localStorage</code>), o ne mūsų serveriuose. Pakeisti sprendimą galite bet kada — svetainės apačioje spustelėkite <strong>„Slapukų nustatymai“</strong>.</p>
+    <p>Šiuo metu analitikos įrankiai svetainėje dar nėra įdiegti. Jei juos įdiegsime, jie bus paleisti tik gavus jūsų sutikimą.</p>
+
+    <h2>4. Kodėl tvarkome duomenis (teisinis pagrindas)</h2>
+    <ul>
+      <li><strong>Atsakyti į jūsų užklausą</strong> — pagrindas: veiksmai jūsų prašymu prieš sudarant sutartį (BDAR 6 str. 1 d. b p.).</li>
+      <li><strong>Analitika</strong> — pagrindas: jūsų sutikimas (BDAR 6 str. 1 d. a p.).</li>
+      <li><strong>Svetainės saugumas</strong> — pagrindas: teisėtas interesas apsaugoti sistemą (BDAR 6 str. 1 d. f p.).</li>
+    </ul>
+
+    <h2>5. Kiek laiko saugome</h2>
+    <ul>
+      <li>Susirašinėjimą dėl užklausos — iki 24 mėn. nuo paskutinio kontakto.</li>
+      <li>Sudarius sutartį — tiek, kiek reikalauja buhalterinės apskaitos teisės aktai.</li>
+      <li>Sutikimą dėl slapukų — iki 12 mėn. arba kol jį pakeisite.</li>
+    </ul>
+
+    <h2>6. Kam perduodame duomenis</h2>
+    <p>Duomenų nepardavinėjame. Juos gali matyti tik paslaugų teikėjai, be kurių svetainė neveiktų:</p>
+    <ul>
+      <li><strong>Vercel Inc.</strong> — svetainės talpinimas;</li>
+      <li><strong>Google LLC</strong> — Google Fonts šriftai;</li>
+      <li><strong>Cloudflare Inc.</strong> — animacijų bibliotekos;</li>
+      <li>mūsų el. pašto paslaugos teikėjas — jūsų laiškui gauti.</li>
+    </ul>
+    <p>Dalis šių bendrovių yra JAV. Duomenys perduodami remiantis Europos Komisijos patvirtintomis standartinėmis sutarčių sąlygomis arba atitinkamu tinkamumo sprendimu.</p>
+
+    <h2>7. Jūsų teisės</h2>
+    <p>Pagal BDAR turite teisę:</p>
+    <ul>
+      <li>susipažinti su savo duomenimis;</li>
+      <li>reikalauti juos ištaisyti arba ištrinti;</li>
+      <li>apriboti tvarkymą arba jam nesutikti;</li>
+      <li>gauti duomenis susistemintu formatu (perkeliamumas);</li>
+      <li>bet kada atšaukti sutikimą — tai neturi įtakos iki tol atliktam tvarkymui.</li>
+    </ul>
+    <p>Norėdami pasinaudoti teisėmis, rašykite <a class="inline" href="mailto:hello@raktas.lt">hello@raktas.lt</a>. Atsakome per 30 dienų.</p>
+    <p>Jei manote, kad tvarkome duomenis netinkamai, galite kreiptis į <strong>Valstybinę duomenų apsaugos inspekciją</strong> (L. Sapiegos g. 17, Vilnius, <a class="inline" href="https://vdai.lrv.lt" target="_blank" rel="noopener">vdai.lrv.lt</a>).</p>
+
+    <h2>8. Vaikų duomenys</h2>
+    <p>Svetainė skirta verslo klientams. Sąmoningai nerenkame jaunesnių nei 16 metų asmenų duomenų.</p>
+
+    <h2>9. Pakeitimai</h2>
+    <p>Atnaujinę šią politiką, pakeisime datą viršuje. Esminius pakeitimus paskelbsime svetainės pradžios puslapyje.</p>
+
+    <a class="back" href="/">← Grįžti į svetainę</a>
+  </article>
+
+  <!-- ============================ EN ============================ -->
+  <article class="wrap" id="en" hidden>
+    <div class="eyebrow">Legal</div>
+    <h1>Privacy Policy</h1>
+    <p class="updated">Last updated: 2 August 2026</p>
+
+    <p>This policy explains what personal data we collect through <strong>raktas.lt</strong>, why we collect it, how long we keep it and what rights you have. We process data under the General Data Protection Regulation (GDPR).</p>
+
+    <h2>1. Who the controller is</h2>
+    <p>The data controller is <strong>Raktas</strong>, a web design studio based in Vilnius, Lithuania.</p>
+    <p>For anything data-related, write to <a class="inline" href="mailto:hello@raktas.lt">hello@raktas.lt</a></p>
+
+    <div class="callout">
+      <p><strong>In short:</strong> we only collect what you send us yourself through the enquiry form or the configurator. We do not sell or share your data for advertising.</p>
+    </div>
+
+    <h2>2. What we collect</h2>
+
+    <h3>2.1. Data you provide</h3>
+    <p>When you fill in the enquiry form or finish the configurator, we receive:</p>
+    <ul>
+      <li>your name;</li>
+      <li>your email address and/or phone number;</li>
+      <li>the answers you selected in the configurator (for example, whether you have a website or need SEO);</li>
+      <li>any free-text comment you write.</li>
+    </ul>
+    <p>Note: the site has no server that receives forms. Pressing “Send” opens your own email client with the message prepared — the data only reaches us once you send that email yourself.</p>
+
+    <h3>2.2. Technical data</h3>
+    <p>The site is hosted on <strong>Vercel</strong>, which may log IP address, browser type and request time for security and statistics. Fonts load from <strong>Google Fonts</strong> and the animation library from <strong>Cloudflare CDN</strong>; these services necessarily see your IP address.</p>
+
+    <h2>3. Cookies</h2>
+    <p>We use a minimum of cookies and similar technologies:</p>
+    <table>
+      <thead><tr><th>Type</th><th>Purpose</th><th>Retention</th></tr></thead>
+      <tbody>
+        <tr><td>Essential</td><td>Remembers your cookie choice so we stop asking</td><td>Up to 12 months</td></tr>
+        <tr><td>Analytics</td><td>Helps us see which parts of the site are useful. Only enabled with your consent</td><td>Up to 24 months</td></tr>
+      </tbody>
+    </table>
+    <p>Your choice is stored in your own browser (<code>localStorage</code>), not on our servers. You can change it at any time via <strong>“Cookie settings”</strong> in the footer.</p>
+    <p>No analytics tools are installed on the site at present. If we add any, they will only run after you consent.</p>
+
+    <h2>4. Why we process data (legal basis)</h2>
+    <ul>
+      <li><strong>Answering your enquiry</strong> — basis: steps taken at your request before entering a contract (Art. 6(1)(b) GDPR).</li>
+      <li><strong>Analytics</strong> — basis: your consent (Art. 6(1)(a) GDPR).</li>
+      <li><strong>Site security</strong> — basis: legitimate interest in protecting the system (Art. 6(1)(f) GDPR).</li>
+    </ul>
+
+    <h2>5. How long we keep it</h2>
+    <ul>
+      <li>Enquiry correspondence — up to 24 months from the last contact.</li>
+      <li>If a contract is signed — as long as accounting law requires.</li>
+      <li>Cookie consent — up to 12 months or until you change it.</li>
+    </ul>
+
+    <h2>6. Who we share with</h2>
+    <p>We do not sell data. It is visible only to the providers the site could not run without:</p>
+    <ul>
+      <li><strong>Vercel Inc.</strong> — hosting;</li>
+      <li><strong>Google LLC</strong> — Google Fonts;</li>
+      <li><strong>Cloudflare Inc.</strong> — animation libraries;</li>
+      <li>our email provider — to receive your message.</li>
+    </ul>
+    <p>Some of these are US companies. Transfers rely on the European Commission’s Standard Contractual Clauses or an applicable adequacy decision.</p>
+
+    <h2>7. Your rights</h2>
+    <p>Under the GDPR you have the right to:</p>
+    <ul>
+      <li>access your data;</li>
+      <li>have it corrected or erased;</li>
+      <li>restrict or object to processing;</li>
+      <li>receive it in a structured format (portability);</li>
+      <li>withdraw consent at any time — this does not affect processing carried out beforehand.</li>
+    </ul>
+    <p>To exercise any of these, write to <a class="inline" href="mailto:hello@raktas.lt">hello@raktas.lt</a>. We reply within 30 days.</p>
+    <p>If you believe we handle data improperly, you may complain to the <strong>State Data Protection Inspectorate</strong> of Lithuania (L. Sapiegos st. 17, Vilnius, <a class="inline" href="https://vdai.lrv.lt" target="_blank" rel="noopener">vdai.lrv.lt</a>).</p>
+
+    <h2>8. Children’s data</h2>
+    <p>The site is aimed at business clients. We do not knowingly collect data from anyone under 16.</p>
+
+    <h2>9. Changes</h2>
+    <p>If we update this policy we will change the date at the top. Material changes will be announced on the home page.</p>
+
+    <a class="back" href="/">← Back to the site</a>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="yr">2026</span> Raktas</span>
+    <a href="/">raktas-site.vercel.app</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  var btns = document.querySelectorAll('.langs button');
+  function set(l){
+    document.getElementById('lt').hidden = (l !== 'lt');
+    document.getElementById('en').hidden = (l !== 'en');
+    document.documentElement.lang = l;
+    btns.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-l') === l); });
+    try { localStorage.setItem('raktas.lang', l); } catch(e){}
+  }
+  btns.forEach(function(b){
+    b.addEventListener('click', function(){ set(b.getAttribute('data-l')); });
+  });
+
+  // follow whatever language the visitor last used, falling back to browser
+  var saved = null;
+  try { saved = localStorage.getItem('raktas.lang'); } catch(e){}
+  if(saved === 'lt' || saved === 'en') set(saved);
+  else if((navigator.language || '').slice(0,2).toLowerCase() !== 'lt') set('en');
+})();
+</script>
+</body>
+</html>

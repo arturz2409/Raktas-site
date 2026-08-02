@@ -604,6 +604,121 @@ footer{ padding:clamp(52px,6vw,76px) 0 34px; border-top:1px solid var(--line); }
   flex-wrap:wrap; padding-top:26px; border-top:1px solid var(--line);
   font-size:12.5px; color:var(--ink-3); }
 
+/* ---------- configurator ---------- */
+#config{ background:var(--bg-2); }
+.wiz{
+  background:var(--bg); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:clamp(24px,3.4vw,46px); max-width:860px; margin-inline:auto;
+}
+.wiz-top{ display:flex; align-items:center; justify-content:space-between; gap:16px;
+  margin-bottom:22px; }
+.wiz-count{ font-size:12px; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-3); }
+.wiz-bar{ height:2px; background:var(--line); border-radius:2px; overflow:hidden; margin-bottom:clamp(26px,3vw,38px); }
+.wiz-bar i{ display:block; height:100%; width:0; background:var(--accent-bright);
+  transition:width .55s var(--ease); }
+
+.wiz-stage{ position:relative; }
+.wiz-step{ opacity:0; transform:translateY(14px);
+  transition:opacity .42s var(--ease), transform .42s var(--ease); }
+.wiz-step.is-in{ opacity:1; transform:none; }
+.wiz-q{ font-family:'Instrument Sans',sans-serif; font-weight:500;
+  font-size:clamp(21px,2.6vw,32px); letter-spacing:-0.028em; line-height:1.16;
+  margin:0 0 8px; }
+.wiz-hint{ font-size:14px; color:var(--ink-3); margin-bottom:24px; }
+
+.wiz-opts{ display:grid; gap:11px; }
+.wiz-opt{
+  display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+  padding:16px 20px; border-radius:var(--r); cursor:pointer;
+  border:1px solid var(--line); background:transparent;
+  font-size:15.5px; color:var(--ink); line-height:1.35;
+  transition:border-color .3s var(--ease), background .3s var(--ease),
+             transform .3s var(--ease);
+}
+.wiz-opt:hover{ border-color:var(--ink); }
+.wiz-opt:active{ transform:scale(.99); }
+.wiz-opt .tick{
+  width:19px; height:19px; border-radius:50%; border:1.5px solid var(--line-strong);
+  flex-shrink:0; position:relative; transition:border-color .3s var(--ease),
+  background .3s var(--ease);
+}
+.wiz-opt.on{ border-color:var(--ink); background:var(--bg-2); }
+.wiz-opt.on .tick{ border-color:var(--ink); background:var(--ink); }
+.wiz-opt.on .tick::after{
+  content:''; position:absolute; inset:0; margin:auto; width:6px; height:6px;
+  border-radius:50%; background:var(--bg);
+}
+
+.wiz-nav{ display:flex; align-items:center; justify-content:space-between; gap:12px;
+  margin-top:26px; }
+.wiz-back{ background:none; border:none; cursor:pointer; font-size:14px;
+  color:var(--ink-3); padding:8px 0; transition:color .3s var(--ease); }
+.wiz-back:hover{ color:var(--ink); }
+.wiz-back[disabled]{ opacity:0; pointer-events:none; }
+
+/* summary */
+.wiz-sum-head{ margin-bottom:22px; }
+.wiz-needs{ display:flex; flex-wrap:wrap; gap:9px; margin-bottom:28px; }
+.wiz-need{
+  display:inline-flex; align-items:center; gap:8px; padding:9px 15px;
+  border-radius:var(--r-pill); background:var(--ink); color:var(--bg);
+  font-size:13.5px; font-weight:500;
+}
+.wiz-need.soft{ background:var(--accent-soft); color:var(--accent); }
+.wiz-rec{
+  border:1px solid var(--line); border-radius:var(--r); padding:20px 22px;
+  margin-bottom:28px; background:var(--bg-2);
+}
+.wiz-rec b{ display:block; font-family:'Instrument Sans',sans-serif; font-size:19px;
+  font-weight:500; letter-spacing:-0.02em; margin-bottom:6px; }
+.wiz-rec span{ font-size:14px; color:var(--ink-2); line-height:1.6; }
+
+.wiz-form{ display:grid; gap:16px; }
+.wiz-form .fld input, .wiz-form .fld textarea{
+  width:100%; background:transparent; border:none; border-bottom:1px solid var(--line-strong);
+  color:var(--ink); font-family:inherit; font-size:16px; padding:13px 0; outline:none;
+  border-radius:0; transition:border-color .35s var(--ease);
+}
+.wiz-form .fld input:focus, .wiz-form .fld textarea:focus{ border-color:var(--accent); }
+.wiz-form .fld label{ display:block; font-size:12px; letter-spacing:.12em;
+  text-transform:uppercase; color:var(--ink-3); margin-bottom:2px; }
+.wiz-form textarea{ resize:vertical; min-height:76px; }
+.wiz-note{ font-size:12.5px; color:var(--ink-3); line-height:1.55; }
+.wiz-restart{ background:none; border:none; cursor:pointer; font-size:13.5px;
+  color:var(--ink-3); text-decoration:underline; padding:0; margin-top:4px; }
+.wiz-restart:hover{ color:var(--ink); }
+@media (max-width:620px){
+  .wiz-opt{ padding:14px 16px; font-size:15px; }
+}
+
+/* ---------- cookie banner ---------- */
+.cookie{
+  position:fixed; left:max(16px, env(safe-area-inset-left)); bottom:16px;
+  z-index:120; width:min(390px, calc(100vw - 32px));
+  background:var(--bg); border:1px solid var(--line-strong); border-radius:var(--r);
+  padding:20px 22px; box-shadow:0 24px 60px -30px rgba(30,22,8,.5);
+  opacity:0; transform:translateY(14px); pointer-events:none;
+  transition:opacity .5s var(--ease), transform .5s var(--ease);
+}
+.cookie.show{ opacity:1; transform:none; pointer-events:auto; }
+.cookie h4{ font-family:'Instrument Sans',sans-serif; font-size:16px; font-weight:500;
+  letter-spacing:-0.02em; margin:0 0 8px; }
+.cookie p{ font-size:13.5px; color:var(--ink-2); line-height:1.6; margin:0 0 16px; }
+.cookie p a{ color:var(--accent); text-decoration:underline; }
+.cookie-btns{ display:flex; gap:9px; flex-wrap:wrap; }
+.cookie-btns button{
+  flex:1 1 auto; padding:11px 16px; border-radius:var(--r-pill); cursor:pointer;
+  font-size:13.5px; font-weight:500; border:1px solid var(--line-strong);
+  background:transparent; color:var(--ink); white-space:nowrap;
+  transition:background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+}
+.cookie-btns button.primary{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+.cookie-btns button.primary:hover{ background:var(--accent); border-color:var(--accent); }
+.cookie-btns button:not(.primary):hover{ border-color:var(--ink); }
+@media (max-width:520px){
+  .cookie{ left:12px; right:12px; bottom:12px; width:auto; padding:18px; }
+}
+
 /* ---------- misc ---------- */
 .sr-only{
   position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
@@ -658,6 +773,7 @@ footer{ padding:clamp(52px,6vw,76px) 0 34px; border-top:1px solid var(--line); }
       <a href="#case" data-i="n.work">Darbai</a>
       <a href="#services" data-i="n.srv">Paslaugos</a>
       <a href="#pricing" data-i="n.price">Kainos</a>
+      <a href="#config" data-i="n.config">Konfigūratorius</a>
       <a href="#faq" data-i="n.faq">D.U.K.</a>
     </nav>
 
@@ -681,6 +797,7 @@ footer{ padding:clamp(52px,6vw,76px) 0 34px; border-top:1px solid var(--line); }
   <a href="#case" data-i="n.work">Darbai</a>
   <a href="#services" data-i="n.srv">Paslaugos</a>
   <a href="#pricing" data-i="n.price">Kainos</a>
+  <a href="#config" data-i="n.config">Konfigūratorius</a>
   <a href="#faq" data-i="n.faq">D.U.K.</a>
   <div class="m-foot">
     <a href="#contact" class="btn btn-primary" style="font-size:15px"><span data-i="n.cta">Aptarti projektą</span></a>
@@ -981,6 +1098,26 @@ footer{ padding:clamp(52px,6vw,76px) 0 34px; border-top:1px solid var(--line); }
   </div>
 </section>
 
+<!-- ============================ CONFIGURATOR ============================ -->
+<section id="config" class="sec">
+  <div class="wrap">
+    <div class="sec-head rv" style="margin-inline:auto; text-align:left">
+      <div class="eyebrow" data-i="w.eyebrow">Konfigūratorius</div>
+      <h2 class="t-h2" data-i="w.title">Nežinote, ko jums reikia? Išsiaiškinkime kartu.</h2>
+      <p class="t-lead" data-i="w.lead">Aštuoni trumpi klausimai. Pabaigoje pamatysite, ko jūsų verslui trūksta — ir galėsite iš karto palikti užklausą.</p>
+    </div>
+
+    <div class="wiz rv rv-d1" id="wiz">
+      <div class="wiz-top">
+        <span class="wiz-count" id="wizCount"></span>
+        <button type="button" class="wiz-restart" id="wizRestart" hidden data-i="w.restart">Pradėti iš naujo</button>
+      </div>
+      <div class="wiz-bar"><i id="wizBar"></i></div>
+      <div class="wiz-stage" id="wizStage"></div>
+    </div>
+  </div>
+</section>
+
 <!-- ============================ FAQ ============================ -->
 <section id="faq" class="sec">
   <div class="wrap">
@@ -1108,6 +1245,12 @@ footer{ padding:clamp(52px,6vw,76px) 0 34px; border-top:1px solid var(--line); }
         <h4 data-i="fo.contact">Kontaktai</h4>
         <a href="mailto:hello@raktas.lt">hello@raktas.lt</a>
         <a href="#contact" data-i="fo.form">Užklausos forma</a>
+        <a href="#config" data-i="n.config">Konfigūratorius</a>
+      </div>
+      <div class="f-col">
+        <h4 data-i="fo.legal">Teisinė informacija</h4>
+        <a href="/privacy.html" data-i="fo.privacy">Privatumo politika</a>
+        <a href="#" id="cookieReopen" data-i="fo.cookies">Slapukų nustatymai</a>
       </div>
       <div class="f-col">
         <h4 data-i="fo.where">Kur dirbame</h4>
@@ -1121,6 +1264,19 @@ footer{ padding:clamp(52px,6vw,76px) 0 34px; border-top:1px solid var(--line); }
     </div>
   </div>
 </footer>
+
+<!-- ============================ COOKIE CONSENT ============================ -->
+<aside class="cookie" id="cookieBar" role="region" aria-label="Cookies">
+  <h4 data-i="ck.title">Slapukai</h4>
+  <p>
+    <span data-i="ck.text">Naudojame būtinuosius slapukus, kad svetainė veiktų, ir analitikos slapukus, kad suprastume, kaip ji naudojama. Analitiką įjungiame tik jums sutikus.</span>
+    <a href="/privacy.html" data-i="ck.more">Privatumo politika</a>
+  </p>
+  <div class="cookie-btns">
+    <button type="button" class="primary" id="ckAccept" data-i="ck.accept">Priimti visus</button>
+    <button type="button" id="ckReject" data-i="ck.reject">Tik būtinuosius</button>
+  </div>
+</aside>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -1213,6 +1369,14 @@ var I18N = {
     'ct.fname':'Vardas','ct.fmail':'El. paštas','ct.ftype':'Ko reikia','ct.fmsg':'Trumpai apie projektą','ct.send':'Siųsti užklausą',
     'ct.o1':'Vieno puslapio svetainė','ct.o2':'Korporacinė svetainė','ct.o3':'El. parduotuvė','ct.o4':'Redizainas / atnaujinimas','ct.o5':'Dar nežinau — reikia patarimo',
     'ct.note':'Paspaudus atsidarys jūsų pašto programa su paruoštu laišku.',
+    'n.config':'Konfigūratorius',
+    'w.eyebrow':'Konfigūratorius','w.title':'Nežinote, ko jums reikia? Išsiaiškinkime kartu.',
+    'w.lead':'Aštuoni trumpi klausimai. Pabaigoje pamatysite, ko jūsų verslui trūksta — ir galėsite iš karto palikti užklausą.',
+    'w.restart':'Pradėti iš naujo',
+    'ck.title':'Slapukai',
+    'ck.text':'Naudojame būtinuosius slapukus, kad svetainė veiktų, ir analitikos slapukus, kad suprastume, kaip ji naudojama. Analitiką įjungiame tik jums sutikus.',
+    'ck.more':'Privatumo politika','ck.accept':'Priimti visus','ck.reject':'Tik būtinuosius',
+    'fo.legal':'Teisinė informacija','fo.privacy':'Privatumo politika','fo.cookies':'Slapukų nustatymai',
     'fo.nav':'Navigacija','fo.contact':'Kontaktai','fo.form':'Užklausos forma','fo.where':'Kur dirbame',
     'fo.city':'Vilnius, Lietuva','fo.remote':'Nuotoliu visoje Lietuvoje',
     'fo.rights':'Visos teisės saugomos.','fo.made':'Suprojektuota ir užkoduota Vilniuje'
@@ -1278,6 +1442,14 @@ var I18N = {
     'ct.fname':'Name','ct.fmail':'Email','ct.ftype':'What you need','ct.fmsg':'Briefly about the project','ct.send':'Send enquiry',
     'ct.o1':'Landing page','ct.o2':'Corporate website','ct.o3':'Online store','ct.o4':'Redesign / refresh','ct.o5':'Not sure yet — need advice',
     'ct.note':'This opens your email client with the message prepared.',
+    'n.config':'Configurator',
+    'w.eyebrow':'Configurator','w.title':'Not sure what you need? Let’s work it out.',
+    'w.lead':'Eight short questions. At the end you will see exactly what your business is missing — and can send an enquiry straight away.',
+    'w.restart':'Start over',
+    'ck.title':'Cookies',
+    'ck.text':'We use essential cookies to make the site work, and analytics cookies to understand how it is used. Analytics are only enabled if you agree.',
+    'ck.more':'Privacy policy','ck.accept':'Accept all','ck.reject':'Essential only',
+    'fo.legal':'Legal','fo.privacy':'Privacy policy','fo.cookies':'Cookie settings',
     'fo.nav':'Navigation','fo.contact':'Contact','fo.form':'Enquiry form','fo.where':'Where we work',
     'fo.city':'Vilnius, Lithuania','fo.remote':'Remotely across Lithuania',
     'fo.rights':'All rights reserved.','fo.made':'Designed and coded in Vilnius'
@@ -1294,6 +1466,8 @@ var lang = 'lt';
 function applyLang(l){
   lang = l;
   document.documentElement.lang = l;
+  // shared with privacy.html so the visitor does not have to pick twice
+  try { localStorage.setItem('raktas.lang', l); } catch(e){}
   var dict = I18N[l];
   document.querySelectorAll('[data-i]').forEach(function(el){
     var k = el.getAttribute('data-i');
@@ -1311,6 +1485,9 @@ function applyLang(l){
   // textContent above wiped every split heading, so the per-line animations
   // have to be measured and wired again for the new language
   rebuildDetailAnimations();
+  // the configurator builds its own markup, so it re-renders in place and
+  // keeps whatever the visitor has already answered
+  if(typeof renderWiz === 'function') renderWiz();
 }
 
 document.querySelectorAll('.lang button').forEach(function(b){
@@ -1619,10 +1796,318 @@ if(form){
 }
 
 /* =====================================================================
+   CONFIGURATOR
+
+   Questions carry their own LT/EN strings rather than i18n keys — the set
+   is self-contained and this keeps the question, its answers and the need
+   it maps to readable in one place.
+
+   `when` makes a step conditional; skipped steps are dropped from the
+   count so the progress bar never promises questions that will not appear.
+   ===================================================================== */
+var WIZ = [
+  { id:'site',
+    q:{lt:'Ar jūsų verslas jau turi svetainę?', en:'Does your business already have a website?'},
+    opts:[
+      {v:'no',  l:{lt:'Ne, dar neturime', en:'No, not yet'}},
+      {v:'yes', l:{lt:'Taip, turime', en:'Yes, we do'}}
+    ]},
+  { id:'redesign', when:function(a){ return a.site==='yes'; },
+    q:{lt:'Ar esama svetainė jus tenkina?', en:'Are you happy with the current site?'},
+    opts:[
+      {v:'redesign', l:{lt:'Ne, reikia redizaino', en:'No, it needs a redesign'}},
+      {v:'tweak',    l:{lt:'Iš esmės taip, tik norėčiau patobulinti', en:'Mostly yes, just needs improving'}},
+      {v:'fine',     l:{lt:'Taip, ji gera', en:'Yes, it is fine'}}
+    ]},
+  { id:'speed', when:function(a){ return a.site==='yes'; },
+    q:{lt:'Ar svetainė veikia lėtai?', en:'Is the site slow?'},
+    opts:[
+      {v:'slow',  l:{lt:'Taip, krauna ilgai', en:'Yes, it loads slowly'}},
+      {v:'ok',    l:{lt:'Ne, greitis geras', en:'No, speed is fine'}},
+      {v:'dunno', l:{lt:'Nežinau', en:'I do not know'}}
+    ]},
+  { id:'brand',
+    q:{lt:'Kaip yra su prekės ženklu ir logotipu?', en:'What about your brand and logo?'},
+    opts:[
+      {v:'none',    l:{lt:'Neturime — reikia sukurti', en:'We have none — needs creating'}},
+      {v:'improve', l:{lt:'Turime, bet norėtume atnaujinti', en:'We have one, but it needs a refresh'}},
+      {v:'ok',      l:{lt:'Turime ir juo esame patenkinti', en:'We have one and we are happy with it'}}
+    ]},
+  { id:'gbp',
+    q:{lt:'Ar turite Google Business Profile?', en:'Do you have a Google Business Profile?'},
+    hint:{lt:'Įmonės kortelė, kuri rodoma Google paieškoje.', en:'The business card shown in Google Search.'},
+    opts:[
+      {v:'yes',   l:{lt:'Taip, sutvarkytas', en:'Yes, set up'}},
+      {v:'no',    l:{lt:'Ne, neturime', en:'No, we do not'}},
+      {v:'dunno', l:{lt:'Nežinau', en:'I do not know'}}
+    ]},
+  { id:'maps',
+    q:{lt:'Ar jūsų verslas randamas Google Maps?', en:'Can your business be found on Google Maps?'},
+    opts:[
+      {v:'yes',   l:{lt:'Taip', en:'Yes'}},
+      {v:'no',    l:{lt:'Ne', en:'No'}},
+      {v:'dunno', l:{lt:'Nežinau', en:'I do not know'}}
+    ]},
+  { id:'ads',
+    q:{lt:'Ar norite pritraukti klientų per Google Ads?', en:'Do you want to attract customers via Google Ads?'},
+    opts:[
+      {v:'yes',   l:{lt:'Taip, reikia nustatyti', en:'Yes, we need it set up'}},
+      {v:'maybe', l:{lt:'Gal vėliau', en:'Maybe later'}},
+      {v:'no',    l:{lt:'Ne', en:'No'}}
+    ]},
+  { id:'seo',
+    q:{lt:'Ar reikia techninio SEO, kad jus rastų paieškoje?', en:'Do you need technical SEO so people can find you?'},
+    opts:[
+      {v:'yes',   l:{lt:'Taip, reikia', en:'Yes, we need it'}},
+      {v:'dunno', l:{lt:'Nežinau, ką tai reiškia', en:'Not sure what that means'}},
+      {v:'no',    l:{lt:'Ne', en:'No'}}
+    ]},
+  { id:'when',
+    q:{lt:'Kada norėtumėte pradėti?', en:'When would you like to start?'},
+    opts:[
+      {v:'asap', l:{lt:'Kuo greičiau', en:'As soon as possible'}},
+      {v:'1_3',  l:{lt:'Per 1–3 mėnesius', en:'Within 1–3 months'}},
+      {v:'plan', l:{lt:'Dar tik planuoju', en:'Still just planning'}}
+    ]}
+];
+
+/* answer -> need mapping, in the order we want them presented */
+var NEED_RULES = [
+  {when:function(a){ return a.site==='no'; },
+   l:{lt:'Nauja svetainė', en:'New website'}, w:3},
+  {when:function(a){ return a.redesign==='redesign'; },
+   l:{lt:'Svetainės redizainas', en:'Website redesign'}, w:3},
+  {when:function(a){ return a.redesign==='tweak'; },
+   l:{lt:'Svetainės patobulinimai', en:'Website improvements'}, w:1},
+  {when:function(a){ return a.speed==='slow'; },
+   l:{lt:'Greičio optimizacija', en:'Speed optimisation'}, w:1},
+  {when:function(a){ return a.brand==='none'; },
+   l:{lt:'Prekės ženklas ir logotipas', en:'Brand and logo'}, w:2},
+  {when:function(a){ return a.brand==='improve'; },
+   l:{lt:'Prekės ženklo atnaujinimas', en:'Brand refresh'}, w:1},
+  {when:function(a){ return a.gbp==='no' || a.gbp==='dunno'; },
+   l:{lt:'Google Business Profile', en:'Google Business Profile'}, w:1},
+  {when:function(a){ return a.maps==='no' || a.maps==='dunno'; },
+   l:{lt:'Google Maps listingas', en:'Google Maps listing'}, w:1},
+  {when:function(a){ return a.ads==='yes'; },
+   l:{lt:'Google Ads nustatymas', en:'Google Ads setup'}, w:1},
+  {when:function(a){ return a.seo==='yes' || a.seo==='dunno'; },
+   l:{lt:'Techninis SEO', en:'Technical SEO'}, w:1}
+];
+
+var WT = {
+  sumTitle:{lt:'Štai ko jums reikia', en:'Here is what you need'},
+  sumNone:{lt:'Atrodo, pagrindai jau sutvarkyti. Parašykite — pažiūrėsime, ką dar galima pagerinti.',
+           en:'Looks like the basics are covered. Write to us and we will see what else can be improved.'},
+  recTitle:{lt:'Siūlomas startas', en:'Suggested starting point'},
+  packSmall:{lt:'Vieno puslapio svetainė — nuo €900', en:'Landing page — from €900'},
+  packMid:{lt:'Korporacinė svetainė — nuo €2400', en:'Corporate website — from €2400'},
+  packBig:{lt:'Individualus sprendimas — kainą fiksuojame po pokalbio',
+           en:'Custom solution — price fixed after a call'},
+  recNote:{lt:'Orientaciniai skaičiai. Tikslią kainą ir terminą fiksuojame sutartyje po nemokamo 30 min. pokalbio.',
+           en:'Indicative figures. The exact price and deadline are fixed in the contract after a free 30-minute call.'},
+  fName:{lt:'Vardas', en:'Name'},
+  fContact:{lt:'El. paštas arba telefonas', en:'Email or phone'},
+  fMsg:{lt:'Komentaras (nebūtina)', en:'Comment (optional)'},
+  send:{lt:'Siųsti užklausą su šiuo sąrašu', en:'Send enquiry with this list'},
+  note:{lt:'Atsidarys jūsų pašto programa — atsakymai jau bus surašyti laiške.',
+        en:'Your email app will open with all the answers already written in.'},
+  err:{lt:'Įrašykite vardą ir kontaktą.', en:'Please add your name and a contact.'},
+  back:{lt:'← Atgal', en:'← Back'},
+  of:{lt:'Klausimas {a} iš {b}', en:'Question {a} of {b}'}
+};
+
+var wizAnswers = {}, wizIdx = 0, wizDone = false;
+
+function wizVisible(){
+  return WIZ.filter(function(s){ return !s.when || s.when(wizAnswers); });
+}
+function T(o){ return o ? (o[lang] || o.lt) : ''; }
+
+function computeNeeds(){
+  var out = [], score = 0;
+  NEED_RULES.forEach(function(r){
+    if(r.when(wizAnswers)){ out.push(T(r.l)); score += r.w; }
+  });
+  return { list:out, score:score };
+}
+
+function renderWiz(){
+  var stage = document.getElementById('wizStage');
+  if(!stage) return;
+  var steps = wizVisible();
+  var countEl = document.getElementById('wizCount');
+  var barEl = document.getElementById('wizBar');
+  var restart = document.getElementById('wizRestart');
+
+  if(wizIdx > steps.length) wizIdx = steps.length;
+
+  if(!wizDone && wizIdx < steps.length){
+    var s = steps[wizIdx];
+    countEl.textContent = T(WT.of).replace('{a}', wizIdx+1).replace('{b}', steps.length);
+    barEl.style.width = ((wizIdx) / steps.length * 100) + '%';
+    restart.hidden = (wizIdx === 0);
+
+    var html = '<div class="wiz-step" id="wizStep">'
+      + '<h3 class="wiz-q">' + esc(T(s.q)) + '</h3>'
+      + (s.hint ? '<p class="wiz-hint">' + esc(T(s.hint)) + '</p>' : '')
+      + '<div class="wiz-opts">';
+    s.opts.forEach(function(o){
+      var on = wizAnswers[s.id] === o.v ? ' on' : '';
+      html += '<button type="button" class="wiz-opt' + on + '" data-v="' + esc(o.v) + '">'
+            + '<span class="tick"></span><span>' + esc(T(o.l)) + '</span></button>';
+    });
+    html += '</div><div class="wiz-nav">'
+          + '<button type="button" class="wiz-back" id="wizBack"' + (wizIdx===0?' disabled':'') + '>'
+          + esc(T(WT.back)) + '</button></div></div>';
+    stage.innerHTML = html;
+
+    stage.querySelectorAll('.wiz-opt').forEach(function(b){
+      b.addEventListener('click', function(){
+        wizAnswers[s.id] = b.getAttribute('data-v');
+        // a changed early answer can invalidate later ones
+        var stillValid = wizVisible().map(function(x){ return x.id; });
+        Object.keys(wizAnswers).forEach(function(k){
+          if(stillValid.indexOf(k) === -1) delete wizAnswers[k];
+        });
+        wizIdx++;
+        if(wizIdx >= wizVisible().length) wizDone = true;
+        renderWiz();
+      });
+    });
+    var back = document.getElementById('wizBack');
+    if(back) back.addEventListener('click', function(){
+      if(wizIdx > 0){ wizIdx--; wizDone = false; renderWiz(); }
+    });
+  } else {
+    /* ---- summary ---- */
+    wizDone = true;
+    var n = computeNeeds();
+    countEl.textContent = '';
+    barEl.style.width = '100%';
+    restart.hidden = false;
+
+    var pack = n.score >= 6 ? WT.packBig : (n.score >= 3 ? WT.packMid : WT.packSmall);
+    var h = '<div class="wiz-step" id="wizStep">'
+      + '<h3 class="wiz-q wiz-sum-head">' + esc(T(WT.sumTitle)) + '</h3>';
+
+    if(n.list.length){
+      h += '<div class="wiz-needs">';
+      n.list.forEach(function(x){ h += '<span class="wiz-need">' + esc(x) + '</span>'; });
+      h += '</div>';
+      h += '<div class="wiz-rec"><b>' + esc(T(WT.recTitle)) + '</b><span>'
+         + esc(T(pack)) + '. ' + esc(T(WT.recNote)) + '</span></div>';
+    } else {
+      h += '<p class="t-body" style="margin-bottom:26px">' + esc(T(WT.sumNone)) + '</p>';
+    }
+
+    h += '<form class="wiz-form" id="wizForm" novalidate>'
+      + '<div class="fld"><label for="wzName">' + esc(T(WT.fName)) + '</label>'
+      + '<input id="wzName" type="text" autocomplete="name" required></div>'
+      + '<div class="fld"><label for="wzContact">' + esc(T(WT.fContact)) + '</label>'
+      + '<input id="wzContact" type="text" autocomplete="email" required></div>'
+      + '<div class="fld"><label for="wzMsg">' + esc(T(WT.fMsg)) + '</label>'
+      + '<textarea id="wzMsg" rows="2"></textarea></div>'
+      + '<button type="submit" class="btn btn-primary btn-lg">' + esc(T(WT.send)) + '</button>'
+      + '<p class="wiz-note" id="wizNote">' + esc(T(WT.note)) + '</p></form></div>';
+    stage.innerHTML = h;
+
+    document.getElementById('wizForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      var nm = document.getElementById('wzName').value.trim();
+      var ct = document.getElementById('wzContact').value.trim();
+      var msg = document.getElementById('wzMsg').value.trim();
+      var note = document.getElementById('wizNote');
+      if(!nm || !ct){
+        note.textContent = T(WT.err);
+        note.style.color = '#B4531A';
+        return;
+      }
+      var lines = [];
+      lines.push((lang==='lt'?'Vardas: ':'Name: ') + nm);
+      lines.push((lang==='lt'?'Kontaktas: ':'Contact: ') + ct);
+      lines.push('');
+      lines.push(lang==='lt' ? 'NUSTATYTI POREIKIAI:' : 'IDENTIFIED NEEDS:');
+      (n.list.length ? n.list : ['—']).forEach(function(x){ lines.push(' • ' + x); });
+      lines.push('');
+      lines.push(lang==='lt' ? 'ATSAKYMAI:' : 'ANSWERS:');
+      wizVisible().forEach(function(s){
+        var v = wizAnswers[s.id];
+        if(!v) return;
+        var opt = null;
+        s.opts.forEach(function(o){ if(o.v === v) opt = o; });
+        lines.push(' - ' + T(s.q) + ' → ' + (opt ? T(opt.l) : v));
+      });
+      if(msg){ lines.push(''); lines.push((lang==='lt'?'Komentaras: ':'Comment: ') + msg); }
+
+      var subj = (lang==='lt' ? 'Konfigūratoriaus užklausa — ' : 'Configurator enquiry — ') + nm;
+      window.location.href = 'mailto:' + MAIL +
+        '?subject=' + encodeURIComponent(subj) +
+        '&body=' + encodeURIComponent(lines.join('\n'));
+      note.style.color = '';
+      note.textContent = lang==='lt'
+        ? 'Atidarome pašto programą… Jei ji neatsidarė, rašykite ' + MAIL
+        : 'Opening your email app… If nothing happened, write to ' + MAIL;
+    });
+  }
+
+  requestAnimationFrame(function(){
+    var st = document.getElementById('wizStep');
+    if(st) st.classList.add('is-in');
+  });
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+(function initWiz(){
+  var r = document.getElementById('wizRestart');
+  if(r) r.addEventListener('click', function(){
+    wizAnswers = {}; wizIdx = 0; wizDone = false; renderWiz();
+  });
+})();
+
+/* =====================================================================
+   COOKIE CONSENT
+   Stores a single choice and never asks again unless the user reopens it
+   from the footer. No analytics script is loaded anywhere yet, so the
+   "accept" branch only records the preference for when one is added.
+   ===================================================================== */
+(function cookies(){
+  var KEY = 'raktas.consent';
+  var bar = document.getElementById('cookieBar');
+  if(!bar) return;
+
+  function read(){
+    try { return localStorage.getItem(KEY); } catch(e){ return null; }
+  }
+  function write(v){
+    try { localStorage.setItem(KEY, v); } catch(e){}
+  }
+  function show(){ bar.classList.add('show'); }
+  function hide(){ bar.classList.remove('show'); }
+  function decide(v){ write(v); hide(); }
+
+  document.getElementById('ckAccept').addEventListener('click', function(){ decide('all'); });
+  document.getElementById('ckReject').addEventListener('click', function(){ decide('essential'); });
+
+  var reopen = document.getElementById('cookieReopen');
+  if(reopen) reopen.addEventListener('click', function(e){ e.preventDefault(); show(); });
+
+  // Held back briefly so it does not compete with the hero animation.
+  if(!read()) setTimeout(show, 1400);
+})();
+
+/* =====================================================================
    BOOT
    ===================================================================== */
 document.getElementById('yr').textContent = new Date().getFullYear();
-applyLang('lt');
+var savedLang = null;
+try { savedLang = localStorage.getItem('raktas.lang'); } catch(e){}
+applyLang(savedLang === 'en' ? 'en' : 'lt');
 paintQuote();
 
 /* =====================================================================
