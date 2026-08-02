@@ -1257,7 +1257,11 @@ function applyLang(l){
   var dict = I18N[l];
   document.querySelectorAll('[data-i]').forEach(function(el){
     var k = el.getAttribute('data-i');
-    if(dict[k] != null) el.textContent = dict[k];
+    if(dict[k] != null){
+      el.textContent = dict[k];
+      // the stashed pre-split copy is now the wrong language
+      el.removeAttribute('data-orig');
+    }
   });
   document.querySelectorAll('.lang button').forEach(function(b){
     b.classList.toggle('on', b.getAttribute('data-lang') === l);
@@ -1585,8 +1589,17 @@ var DETAIL_TARGETS = [
 ];
 
 function splitLines(el){
-  var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+  /* Read from the stashed original, never from the live DOM. Once split,
+     each line sits in its own block span, so el.textContent would join the
+     last word of one line straight onto the first word of the next
+     ("...kas" + "veikia." -> "kasveikia."). That corrupted the text on
+     every resize-triggered re-split. applyLang() clears data-orig when it
+     writes new copy, so a language change still re-reads fresh text. */
+  var txt = el.getAttribute('data-orig');
+  if(txt == null) txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
   if(!txt) return [];
+  el.setAttribute('data-orig', txt);
+  gsap.set(el, { clearProps:'transform' });
 
   // pass 1 — lay out as inline-block words so each one can be measured
   el.textContent = '';
