@@ -353,6 +353,12 @@ h1.hero-t .ln:nth-child(2) > span{ transition-delay:.17s; }
 .rv-d3{ transition-delay:.27s; } .rv-d4{ transition-delay:.36s; }
 html.gsap-on .rv{ opacity:1; transform:none; transition:none; }
 
+/* line-splitting for per-line scroll animation.
+   No overflow:hidden here on purpose — these lines scale rather than slide
+   out of a mask, and clipping would cut descenders on ų / ž / g. */
+.ln-o{ display:block; }
+.ln-i{ display:block; transform-origin:left center; will-change:transform, opacity; }
+
 @media (prefers-reduced-motion:reduce){
   .rv{ opacity:1 !important; transform:none !important; }
   h1.hero-t .ln > span{ transform:none !important; }
@@ -1258,6 +1264,9 @@ function applyLang(l){
   });
   buildBand();
   if(TESTIMONIAL.show) paintQuote();
+  // textContent above wiped every split heading, so the per-line animations
+  // have to be measured and wired again for the new language
+  rebuildDetailAnimations();
 }
 
 document.querySelectorAll('.lang button').forEach(function(b){
@@ -1555,6 +1564,161 @@ applyLang('lt');
 paintQuote();
 
 /* =====================================================================
+   LINE SPLITTING + PER-ELEMENT SCROLL DETAIL
+
+   Whole blocks arriving at once reads as one big card sliding in. Splitting
+   headings into individual lines and giving every child its own place in a
+   scrubbed stagger makes each piece arrive on its own as you scroll.
+
+   Two constraints shape this code:
+   1. applyLang() rewrites textContent, which destroys any split DOM. So the
+      split is always rebuilt AFTER a language change, and the old triggers
+      are killed first or they keep pointing at detached nodes.
+   2. Line boxes depend on width, so a resize has to re-split too.
+   ===================================================================== */
+var splitTweens = [];
+var splitsReady = false;
+var DETAIL_TARGETS = [
+  '.sec-head h2', '.sec-head .t-lead',
+  '.case-top h2', '#case > .wrap > .t-lead',
+  '#contact h2', '.ct-left p'
+];
+
+function splitLines(el){
+  var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+  if(!txt) return [];
+
+  // pass 1 — lay out as inline-block words so each one can be measured
+  el.textContent = '';
+  var words = [];
+  txt.split(' ').forEach(function(w){
+    var s = document.createElement('span');
+    s.style.display = 'inline-block';
+    s.textContent = w;
+    el.appendChild(s);
+    el.appendChild(document.createTextNode(' '));
+    words.push(s);
+  });
+
+  // pass 2 — group words that share a baseline into lines
+  var groups = [], cur = null, top = null;
+  words.forEach(function(s){
+    var t = Math.round(s.offsetTop);
+    if(top === null || Math.abs(t - top) > 3){ top = t; cur = []; groups.push(cur); }
+    cur.push(s.textContent);
+  });
+
+  // pass 3 — rebuild as one animatable element per line
+  el.textContent = '';
+  var lines = [];
+  groups.forEach(function(g){
+    var outer = document.createElement('span'); outer.className = 'ln-o';
+    var inner = document.createElement('span'); inner.className = 'ln-i';
+    inner.textContent = g.join(' ');
+    outer.appendChild(inner);
+    el.appendChild(outer);
+    lines.push(inner);
+  });
+  return lines;
+}
+
+function track(tw){ if(tw) splitTweens.push(tw); return tw; }
+
+/* One scrubbed tween per group. `stagger` inside a scrubbed tween spreads
+   the children across the scroll range, so they genuinely arrive one after
+   another as the wheel turns rather than all together on a trigger. */
+function scrubIn(targets, opt){
+  if(!targets || !targets.length) return null;
+  opt = opt || {};
+  return track(gsap.fromTo(targets,
+    { scale: opt.scale || .88, y: opt.y == null ? 40 : opt.y, opacity: 0 },
+    { scale: 1, y: 0, opacity: 1, ease:'none',
+      duration: opt.duration || 1,
+      stagger: opt.stagger == null ? .5 : opt.stagger,
+      scrollTrigger: {
+        trigger: opt.trigger || targets[0],
+        start: opt.start || 'top 96%',
+        end: opt.end || 'top 45%',
+        scrub: opt.scrub == null ? .7 : opt.scrub
+      }
+    }));
+}
+
+function buildDetailAnimations(){
+  /* headings + leads, line by line */
+  DETAIL_TARGETS.forEach(function(sel){
+    document.querySelectorAll(sel).forEach(function(el){
+      var lines = splitLines(el);
+      if(!lines.length) return;
+      var big = /h2/.test(sel);
+      scrubIn(lines, {
+        trigger: el,
+        scale: big ? .84 : .93,
+        y: big ? 46 : 26,
+        stagger: big ? .55 : .34,
+        start: 'top 97%',
+        end: 'top 46%'
+      });
+    });
+  });
+
+  /* eyebrow labels get their own small beat ahead of the heading */
+  document.querySelectorAll('.sec-head .eyebrow, #contact .eyebrow').forEach(function(el){
+    scrubIn([el], { scale:.9, y:18, start:'top 99%', end:'top 72%' });
+  });
+
+  /* card interiors: number, title and copy each arrive separately */
+  [['.prob', '.n, h3, p'],
+   ['.appr-c', '.ic, h3, p'],
+   ['.step', '.dot, h3, p'],
+   /* .btn is deliberately excluded: it carries .magnet, which writes
+      transform on mousemove, and a scrubbed tween would fight it on
+      every scroll frame. */
+   ['.pc', '.pc-tag, h3, .pn, .pnum, li']].forEach(function(pair){
+    document.querySelectorAll(pair[0]).forEach(function(card){
+      var kids = card.querySelectorAll(pair[1]);
+      if(!kids.length) return;
+      scrubIn(kids, {
+        trigger: card, scale:.9, y:34, stagger:.26,
+        start:'top 97%', end:'top 55%'
+      });
+    });
+  });
+
+  /* service rows: number, title and description on their own offsets */
+  document.querySelectorAll('.srv-row').forEach(function(row){
+    scrubIn(row.querySelectorAll('.sn, h3, p'), {
+      trigger: row, scale:.93, y:26, stagger:.3,
+      start:'top 99%', end:'top 66%'
+    });
+  });
+
+  /* FAQ questions, one per line of the list */
+  document.querySelectorAll('.qa > button').forEach(function(b){
+    scrubIn([b], { scale:.95, y:22, start:'top 99%', end:'top 74%' });
+  });
+
+  /* case study meta columns */
+  scrubIn(document.querySelectorAll('.case-meta .m'), {
+    trigger:'.case-meta', scale:.92, y:34, stagger:.32,
+    start:'top 95%', end:'top 55%'
+  });
+}
+
+function rebuildDetailAnimations(){
+  if(!splitsReady) return;
+  splitTweens.forEach(function(tw){
+    if(tw.scrollTrigger) tw.scrollTrigger.kill();
+    tw.kill();
+  });
+  splitTweens = [];
+  // clear inline styles GSAP left behind before re-measuring
+  document.querySelectorAll('.ln-i').forEach(function(el){ gsap.set(el, { clearProps:'all' }); });
+  buildDetailAnimations();
+  window.ScrollTrigger.refresh();
+}
+
+/* =====================================================================
    SCROLL CHOREOGRAPHY (GSAP + ScrollTrigger)
 
    Everything here is scrubbed to scroll position rather than fired once,
@@ -1630,40 +1794,12 @@ if(useGsap){
 
   /* --- Everything below runs at ALL widths ------------------------- */
 
-  /* Section headings grow as you scroll into them — this is the
-     "text scales up on scroll" beat from the reference site. Applied to
-     the whole heading rather than per-word so switching LT/EN (which
-     rewrites textContent) cannot break it. */
-  gsap.utils.toArray('.sec-head, .case-top > div:first-child').forEach(function(head){
-    gsap.fromTo(head,
-      { scale:.9, y:56, opacity:0 },
-      { scale:1, y:0, opacity:1, ease:'none',
-        scrollTrigger:{ trigger:head, start:'top 92%', end:'top 52%', scrub:.6 } }
-    );
-  });
+  buildDetailAnimations();
+  splitsReady = true;
 
-  /* Contact heading gets a bigger, more dramatic scale — it is the last
-     thing before the form, so it earns the loudest moment. */
-  gsap.fromTo('#contact .ct-left',
-    { scale:.84, y:70, opacity:0 },
-    { scale:1, y:0, opacity:1, ease:'none',
-      scrollTrigger:{ trigger:'#contact', start:'top 88%', end:'top 40%', scrub:.6 } }
-  );
   gsap.from('#leadForm .fld, #leadForm button, #leadForm .form-note', {
     y:44, opacity:0, duration:.85, stagger:.07,
     scrollTrigger:{ trigger:'#leadForm', start:'top 85%' }
-  });
-
-  /* Card groups: scale + rise, staggered across the row */
-  [['.prob-grid','.prob'], ['.appr','.appr-c'],
-   ['.price-grid','.pc'], ['.steps','.step']].forEach(function(pair){
-    var container = document.querySelector(pair[0]);
-    if(!container) return;
-    gsap.fromTo(container.querySelectorAll(pair[1]),
-      { scale:.9, y:70, opacity:0 },
-      { scale:1, y:0, opacity:1, duration:1.05, stagger:.1,
-        scrollTrigger:{ trigger:container, start:'top 88%' } }
-    );
   });
 
   /* Hero copy enters under the headline, which is doing its own CSS mask
@@ -1685,6 +1821,21 @@ if(useGsap){
     y:34, opacity:0, duration:.8, stagger:.08,
     scrollTrigger:{ trigger:'footer', start:'top 92%' }
   });
+
+  gsap.from('.ct-direct', {
+    y:30, opacity:0, duration:.9,
+    scrollTrigger:{ trigger:'.ct-direct', start:'top 92%' }
+  });
+
+  /* Line boxes depend on available width, so a resize invalidates the split. */
+  var rsTimer = null;
+  var lastW = window.innerWidth;
+  window.addEventListener('resize', function(){
+    if(window.innerWidth === lastW) return;   // ignore mobile URL-bar height changes
+    lastW = window.innerWidth;
+    clearTimeout(rsTimer);
+    rsTimer = setTimeout(rebuildDetailAnimations, 260);
+  }, { passive:true });
 
   window.addEventListener('load', function(){
     setTimeout(function(){ ST.refresh(); }, 400);
