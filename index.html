@@ -216,19 +216,24 @@ nav.primary a:hover::after{ width:100%; }
   position:relative; overflow:hidden;
 }
 .hero-grid{
-  display:grid; grid-template-columns:1.15fr .85fr; gap:clamp(32px,5vw,72px);
+  display:grid; grid-template-columns:1.22fr .78fr; gap:clamp(32px,5vw,64px);
   align-items:center; width:100%;
 }
-h1.hero-t{ font-size:clamp(40px,6.2vw,88px); letter-spacing:-0.035em; }
-h1.hero-t .ln{ display:block; overflow:hidden; padding-bottom:.06em; margin-bottom:-.03em; }
+.hero-eyebrow{ display:block; margin-bottom:26px; }
+/* Headline is a masked line reveal, which only works while each .ln holds
+   exactly ONE visual line — a wrapped line breaks out of the mask and the
+   effect falls apart. So the copy is kept to two short lines and the size
+   is capped well below the column width instead of chasing the biggest
+   possible type. */
+h1.hero-t{ font-size:clamp(36px,5vw,72px); letter-spacing:-0.035em; line-height:1.06; }
+h1.hero-t .ln{ display:block; overflow:hidden; padding-bottom:.09em; }
 h1.hero-t .ln > span{
-  display:block; transform:translateY(105%);
+  display:block; transform:translateY(106%);
   transition:transform 1.05s var(--ease);
 }
 h1.hero-t.in .ln > span{ transform:translateY(0); }
 h1.hero-t .ln:nth-child(1) > span{ transition-delay:.06s; }
-h1.hero-t .ln:nth-child(2) > span{ transition-delay:.16s; }
-h1.hero-t .ln:nth-child(3) > span{ transition-delay:.26s; }
+h1.hero-t .ln:nth-child(2) > span{ transition-delay:.17s; }
 .hero-accent{ color:var(--accent); }
 
 .hero-sub{ max-width:490px; margin-top:30px; }
@@ -620,12 +625,11 @@ footer{ padding:clamp(52px,6vw,76px) 0 34px; border-top:1px solid var(--line); }
   <div class="wrap">
     <div class="hero-grid">
       <div>
-        <div class="eyebrow rv" data-i="h.eyebrow">Svetainių dizaino studija · Vilnius</div>
+        <span class="hero-eyebrow rv"><span class="eyebrow" data-i="h.eyebrow">Svetainių dizaino studija · Vilnius</span></span>
 
         <h1 class="hero-t" id="heroT">
           <span class="ln"><span data-i="h.l1">Svetainės, kurios</span></span>
-          <span class="ln"><span data-i="h.l2">atrakina augimą —</span></span>
-          <span class="ln"><span data-i="h.l3" class="hero-accent">ne tik atrodo gerai.</span></span>
+          <span class="ln"><span data-i="h.l2" class="hero-accent">atrakina augimą.</span></span>
         </h1>
 
         <p class="t-lead hero-sub rv rv-d1" data-i="h.sub">
@@ -1067,7 +1071,7 @@ var I18N = {
   lt:{
     'n.appr':'Metodas','n.work':'Darbai','n.srv':'Paslaugos','n.price':'Kainos','n.faq':'D.U.K.','n.cta':'Aptarti projektą',
     'h.eyebrow':'Svetainių dizaino studija · Vilnius',
-    'h.l1':'Svetainės, kurios','h.l2':'atrakina augimą —','h.l3':'ne tik atrodo gerai.',
+    'h.l1':'Svetainės, kurios','h.l2':'atrakina augimą.',
     'h.sub':'Projektuojame ir programuojame svetaines, kurios paverčia lankytojus užklausomis. Dizainas, kodas ir analitika — vienoje komandoje, fiksuota kaina sutartyje.',
     'h.cta1':'Gauti pasiūlymą per 24 val.','h.cta2':'Žiūrėti darbą','h.scroll':'Slinkite',
     'h.t1n':'24 val.','h.t1l':'Atsakome į užklausą per vieną darbo dieną',
@@ -1132,7 +1136,7 @@ var I18N = {
   en:{
     'n.appr':'Approach','n.work':'Work','n.srv':'Services','n.price':'Pricing','n.faq':'FAQ','n.cta':'Discuss a project',
     'h.eyebrow':'Web design studio · Vilnius',
-    'h.l1':'Websites that','h.l2':'unlock growth —','h.l3':'not just look good.',
+    'h.l1':'Websites that','h.l2':'unlock growth.',
     'h.sub':'We design and build websites that turn visitors into enquiries. Design, code and analytics in one team, at a price fixed in the contract.',
     'h.cta1':'Get a proposal in 24h','h.cta2':'See our work','h.scroll':'Scroll',
     'h.t1n':'24 h','h.t1l':'We reply to every enquiry within one business day',
