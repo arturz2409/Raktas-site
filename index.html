@@ -253,7 +253,8 @@ h1.hero-t .ln:nth-child(2) > span{ transition-delay:.17s; }
 .hero-trust .ti span{ font-size:13px; color:var(--ink-3); line-height:1.4; }
 
 /* hero visual: abstract "key" mark — brand-specific, not a stock gradient blob */
-.hero-vis{ position:relative; aspect-ratio:1; display:grid; place-items:center; }
+.hero-vis{ position:relative; aspect-ratio:1; }
+.hero-vis-in{ position:absolute; inset:0; will-change:transform; }
 .hero-vis .disc{
   position:absolute; inset:6%; border-radius:50%;
   background:
@@ -323,24 +324,35 @@ h1.hero-t .ln:nth-child(2) > span{ transition-delay:.17s; }
 @keyframes cueRun{ 0%{ top:-100%; } 60%,100%{ top:100%; } }
 @media (max-width:1000px){ .cue{ display:none; } }
 
-/* ---------- marquee ---------- */
-.band{ border-block:1px solid var(--line); padding:22px 0; overflow:hidden; }
-.band-track{ display:flex; width:max-content; animation:slide 38s linear infinite; }
+/* ---------- marquee (two rows, opposite directions) ---------- */
+.band{ border-block:1px solid var(--line); padding:18px 0; overflow:hidden; }
+.band-row{ overflow:hidden; }
+.band-row + .band-row{ margin-top:12px; }
+.band-track{ display:flex; width:max-content; will-change:transform; }
+.band-track.a{ animation:slideA 42s linear infinite; }
+.band-track.b{ animation:slideB 42s linear infinite; }
 .band:hover .band-track{ animation-play-state:paused; }
 .band-track span{
-  display:flex; align-items:center; gap:44px; padding-right:44px;
+  display:flex; align-items:center; gap:40px; padding-right:40px;
   font-family:'Instrument Sans',sans-serif; font-size:17px; color:var(--ink-3);
   white-space:nowrap; letter-spacing:-0.01em;
 }
 .band-track b{ font-weight:400; color:var(--accent-bright); }
-@keyframes slide{ to{ transform:translateX(-50%); } }
+.band-track.b span{ color:var(--ink-2); }
+@keyframes slideA{ from{ transform:translateX(0); }    to{ transform:translateX(-50%); } }
+@keyframes slideB{ from{ transform:translateX(-50%); } to{ transform:translateX(0); } }
 
-/* ---------- reveal ---------- */
+/* ---------- reveal ----------
+   CSS reveals are the no-JS / no-GSAP fallback. When GSAP loads it takes
+   over completely, so the base state is neutralised to avoid two systems
+   animating the same element (which reads as a double-fade stutter). */
 .rv{ opacity:0; transform:translateY(26px);
   transition:opacity .95s var(--ease), transform .95s var(--ease); }
 .rv.on{ opacity:1; transform:none; }
 .rv-d1{ transition-delay:.09s; } .rv-d2{ transition-delay:.18s; }
 .rv-d3{ transition-delay:.27s; } .rv-d4{ transition-delay:.36s; }
+html.gsap-on .rv{ opacity:1; transform:none; transition:none; }
+
 @media (prefers-reduced-motion:reduce){
   .rv{ opacity:1 !important; transform:none !important; }
   h1.hero-t .ln > span{ transform:none !important; }
@@ -662,12 +674,17 @@ footer{ padding:clamp(52px,6vw,76px) 0 34px; border-top:1px solid var(--line); }
         </div>
       </div>
 
+      <!-- Two nested layers on purpose: GSAP drives the outer .hero-vis on
+           scroll, the pointer parallax drives the inner one. Sharing a
+           single element would make each overwrite the other's transform. -->
       <div class="hero-vis rv rv-d2" id="heroVis" aria-hidden="true">
-        <div class="disc"></div>
-        <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
-        <div class="stem"></div>
-        <div class="notch n1"></div><div class="notch n2"></div>
-        <div class="bit"></div>
+        <div class="hero-vis-in" id="heroVisIn">
+          <div class="disc"></div>
+          <div class="ring"></div><div class="ring r2"></div><div class="ring r3"></div>
+          <div class="stem"></div>
+          <div class="notch n1"></div><div class="notch n2"></div>
+          <div class="bit"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -676,8 +693,9 @@ footer{ padding:clamp(52px,6vw,76px) 0 34px; border-top:1px solid var(--line); }
 </section>
 
 <!-- ============================ BAND ============================ -->
-<div class="band">
-  <div class="band-track" id="band"></div>
+<div class="band" id="bandWrap">
+  <div class="band-row"><div class="band-track a" id="bandA"></div></div>
+  <div class="band-row"><div class="band-track b" id="bandB"></div></div>
 </div>
 
 <!-- ============================ PROBLEM ============================ -->
@@ -1236,16 +1254,21 @@ document.querySelectorAll('.lang button').forEach(function(b){
 
 /* ---------------- marquee ---------------- */
 function buildBand(){
-  var track = document.getElementById('band');
-  if(!track) return;
   var items = BAND[lang];
-  var html = '';
-  for(var pass=0; pass<2; pass++){
-    html += '<span>';
-    for(var i=0;i<items.length;i++){ html += items[i] + '<b>/</b>'; }
-    html += '</span>';
+  function fill(el, list){
+    if(!el) return;
+    var html = '';
+    for(var pass=0; pass<2; pass++){
+      html += '<span>';
+      for(var i=0;i<list.length;i++){ html += list[i] + '<b>/</b>'; }
+      html += '</span>';
+    }
+    el.innerHTML = html;
   }
-  track.innerHTML = html;
+  fill(document.getElementById('bandA'), items);
+  // second row runs the other way with the list reversed, so the two rows
+  // never read as the same strip duplicated
+  fill(document.getElementById('bandB'), items.slice().reverse());
 }
 
 /* ---------------- testimonial ---------------- */
@@ -1348,16 +1371,20 @@ document.addEventListener('keydown', function(e){
    section slide underneath it. That whole class of bug is gone because
    nothing is pinned now.
    ===================================================================== */
-var io = new IntersectionObserver(function(entries){
-  entries.forEach(function(en){
-    if(en.isIntersecting){
-      en.target.classList.add('on');
-      io.unobserve(en.target);
-    }
-  });
-}, { threshold:0.12, rootMargin:'0px 0px -8% 0px' });
+var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var useGsap = hasST && !REDUCED;
 
-document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+if(!useGsap){
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){
+        en.target.classList.add('on');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold:0.12, rootMargin:'0px 0px -8% 0px' });
+  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+}
 
 /* process dots light up in sequence */
 var stepIo = new IntersectionObserver(function(entries){
@@ -1377,19 +1404,19 @@ else window.addEventListener('load', function(){ setTimeout(heroIn, 90); });
 // never let a slow resource hold the headline hostage
 setTimeout(heroIn, 1200);
 
-/* hero visual parallax — subtle, pointer only */
-var heroVis = document.getElementById('heroVis');
-if(heroVis && window.matchMedia('(pointer:fine)').matches &&
-   !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+/* hero visual parallax — subtle, pointer only, on the INNER layer so it
+   never fights the GSAP scroll animation applied to the outer one */
+var heroVisIn = document.getElementById('heroVisIn');
+if(heroVisIn && window.matchMedia('(pointer:fine)').matches && !REDUCED){
   var tx=0, ty=0, cx=0, cy=0, raf2=null;
   window.addEventListener('mousemove', function(e){
-    tx = (e.clientX / window.innerWidth - .5) * 22;
-    ty = (e.clientY / window.innerHeight - .5) * 22;
+    tx = (e.clientX / window.innerWidth - .5) * 26;
+    ty = (e.clientY / window.innerHeight - .5) * 26;
     if(!raf2) raf2 = requestAnimationFrame(tick);
   }, { passive:true });
   function tick(){
     cx += (tx-cx)*.06; cy += (ty-cy)*.06;
-    heroVis.style.transform = 'translate3d('+cx.toFixed(2)+'px,'+cy.toFixed(2)+'px,0)';
+    heroVisIn.style.transform = 'translate3d('+cx.toFixed(2)+'px,'+cy.toFixed(2)+'px,0)';
     if(Math.abs(tx-cx)>.1 || Math.abs(ty-cy)>.1){ raf2 = requestAnimationFrame(tick); }
     else{ raf2 = null; }
   }
@@ -1515,9 +1542,138 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 applyLang('lt');
 paintQuote();
 
-if(hasST){
+/* =====================================================================
+   SCROLL CHOREOGRAPHY (GSAP + ScrollTrigger)
+
+   Everything here is scrubbed to scroll position rather than fired once,
+   so motion is tied to the wheel — the element keeps growing/sliding as
+   long as you keep scrolling. That "attached to the scroll" quality is
+   what reads as expensive; a one-shot fade does not.
+
+   Nothing is pinned. Pinning is what previously desynced the layout and
+   let sections overlap, and none of these effects need it.
+   ===================================================================== */
+if(useGsap){
+  var ST = window.ScrollTrigger;
+  gsap.registerPlugin(ST);
+  ST.config({ ignoreMobileResize:true });
+  document.documentElement.classList.add('gsap-on');
+  gsap.defaults({ ease:'power3.out' });
+
+  var mm = gsap.matchMedia();
+
+  mm.add('(min-width: 861px)', function(){
+
+    /* --- HERO: content lifts and fades, visual sinks and shrinks ------ */
+    gsap.to('.hero-grid > div:first-child', {
+      y:-90, opacity:0, ease:'none',
+      scrollTrigger:{ trigger:'#hero', start:'top top', end:'bottom top', scrub:.8 }
+    });
+    /* The entrance and the scroll tween share one element, so they are kept
+       on strictly separate properties — overlapping them on scale/opacity
+       makes the two tweens fight for the first second and the visual jumps. */
+    gsap.to('#heroVis', {
+      y:70, scale:.86, ease:'none',
+      scrollTrigger:{ trigger:'#hero', start:'top top', end:'bottom top', scrub:.8 }
+    });
+    gsap.from('#heroVis', {
+      xPercent:28, opacity:0, duration:1.5, ease:'expo.out', delay:.15
+    });
+
+    /* --- MARQUEE reacts to scroll: rows pull apart as you move -------- */
+    gsap.to('#bandA', {
+      x:-160, ease:'none',
+      scrollTrigger:{ trigger:'#bandWrap', start:'top bottom', end:'bottom top', scrub:1 }
+    });
+    gsap.to('#bandB', {
+      x:160, ease:'none',
+      scrollTrigger:{ trigger:'#bandWrap', start:'top bottom', end:'bottom top', scrub:1 }
+    });
+
+    /* --- SERVICE ROWS slide in from the left edge, staggered --------- */
+    gsap.utils.toArray('.srv-row').forEach(function(row, i){
+      gsap.from(row, {
+        x:-90, opacity:0, duration:1,
+        scrollTrigger:{ trigger:row, start:'top 92%' },
+        delay:(i % 3) * 0.05
+      });
+    });
+
+    /* --- CASE SHOT slides in from the right and scales up ------------ */
+    gsap.fromTo('#caseShot',
+      { scale:.82, xPercent:12, opacity:0 },
+      { scale:1, xPercent:0, opacity:1, ease:'none',
+        scrollTrigger:{ trigger:'#caseShot', start:'top 95%', end:'top 38%', scrub:.7 } }
+    );
+    gsap.from('.case-meta .m', {
+      x:-50, opacity:0, duration:.9, stagger:.09,
+      scrollTrigger:{ trigger:'.case-meta', start:'top 90%' }
+    });
+  });
+
+  /* --- Everything below runs at ALL widths ------------------------- */
+
+  /* Section headings grow as you scroll into them — this is the
+     "text scales up on scroll" beat from the reference site. Applied to
+     the whole heading rather than per-word so switching LT/EN (which
+     rewrites textContent) cannot break it. */
+  gsap.utils.toArray('.sec-head, .case-top > div:first-child').forEach(function(head){
+    gsap.fromTo(head,
+      { scale:.9, y:56, opacity:0 },
+      { scale:1, y:0, opacity:1, ease:'none',
+        scrollTrigger:{ trigger:head, start:'top 92%', end:'top 52%', scrub:.6 } }
+    );
+  });
+
+  /* Contact heading gets a bigger, more dramatic scale — it is the last
+     thing before the form, so it earns the loudest moment. */
+  gsap.fromTo('#contact .ct-left',
+    { scale:.84, y:70, opacity:0 },
+    { scale:1, y:0, opacity:1, ease:'none',
+      scrollTrigger:{ trigger:'#contact', start:'top 88%', end:'top 40%', scrub:.6 } }
+  );
+  gsap.from('#leadForm .fld, #leadForm button, #leadForm .form-note', {
+    y:44, opacity:0, duration:.85, stagger:.07,
+    scrollTrigger:{ trigger:'#leadForm', start:'top 85%' }
+  });
+
+  /* Card groups: scale + rise, staggered across the row */
+  [['.prob-grid','.prob'], ['.appr','.appr-c'],
+   ['.price-grid','.pc'], ['.steps','.step']].forEach(function(pair){
+    var container = document.querySelector(pair[0]);
+    if(!container) return;
+    gsap.fromTo(container.querySelectorAll(pair[1]),
+      { scale:.9, y:70, opacity:0 },
+      { scale:1, y:0, opacity:1, duration:1.05, stagger:.1,
+        scrollTrigger:{ trigger:container, start:'top 88%' } }
+    );
+  });
+
+  /* Hero copy enters under the headline, which is doing its own CSS mask
+     reveal — these timings are set to land just behind it. */
+  gsap.from('.hero-eyebrow', { y:20, opacity:0, duration:.8, delay:.1 });
+  gsap.from('.hero-sub',     { y:30, opacity:0, duration:.95, delay:.42 });
+  gsap.from('.hero-cta .btn',{ y:30, opacity:0, duration:.9, stagger:.09, delay:.54 });
+  gsap.from('.hero-trust .ti', { y:34, opacity:0, duration:.9, stagger:.1, delay:.68 });
+  gsap.from('.cue', { opacity:0, duration:1, delay:1.1 });
+
+  /* FAQ rows */
+  gsap.from('.qa', {
+    y:38, opacity:0, duration:.8, stagger:.06,
+    scrollTrigger:{ trigger:'#faqList', start:'top 88%' }
+  });
+
+  /* Footer */
+  gsap.from('footer .f-col, footer .logo', {
+    y:34, opacity:0, duration:.8, stagger:.08,
+    scrollTrigger:{ trigger:'footer', start:'top 92%' }
+  });
+
+  window.addEventListener('load', function(){
+    setTimeout(function(){ ST.refresh(); }, 400);
+  });
+} else if(hasST){
   window.ScrollTrigger.config({ ignoreMobileResize:true });
-  // one settled refresh, no pinning involved
   window.addEventListener('load', function(){
     setTimeout(function(){ window.ScrollTrigger.refresh(); }, 400);
   });
