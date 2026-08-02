@@ -360,7 +360,9 @@ html.gsap-on .rv{ opacity:1; transform:none; transition:none; }
 }
 
 /* ---------- problem ---------- */
-#problem{ background:var(--bg-2); }
+/* Sits right under the marquee band, so it does not need the full section
+   lead-in — the band already provides the separation. */
+#problem{ background:var(--bg-2); padding-top:clamp(48px,5.5vw,84px); }
 .prob-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(20px,2.4vw,34px); }
 .prob{
   padding:34px 30px 36px; background:var(--bg); border-radius:var(--r-lg);
@@ -434,22 +436,32 @@ html.gsap-on .rv{ opacity:1; transform:none; transition:none; }
    minmax(auto,1fr), so a long heading's min-content width can push the
    grid wider than its container and the right column then overflows the
    viewport. Allowing the tracks to shrink below min-content prevents it. */
+/* Hover used to animate padding-left, which reflows the whole grid on every
+   frame — that is what made it feel abrupt and steppy. Everything now moves
+   on transform/opacity only (no layout work), with a longer, softer curve. */
 .srv-row{
   display:grid; grid-template-columns:48px minmax(0,1fr) minmax(0,340px); gap:28px;
   align-items:center; padding:clamp(24px,2.6vw,36px) 0;
-  border-bottom:1px solid var(--line); position:relative;
-  transition:padding-left .5s var(--ease);
+  border-bottom:1px solid var(--line); position:relative; isolation:isolate;
 }
 .srv-row::before{
-  content:''; position:absolute; inset:0 auto 0 0; width:0;
-  background:var(--accent-soft); transition:width .55s var(--ease); z-index:-1;
+  content:''; position:absolute; z-index:-1; inset:0 -26px;
+  border-radius:var(--r); background:var(--bg-2);
+  opacity:0; transform:scaleY(.7);
+  transition:opacity .6s var(--ease), transform .7s var(--ease);
 }
-.srv-row:hover{ padding-left:22px; }
+.srv-row:hover::before{ opacity:1; transform:scaleY(1); }
+
+.srv-row > *{
+  transition:transform .75s var(--ease), color .5s var(--ease), opacity .5s var(--ease);
+}
 .srv-row .sn{ font-family:'Instrument Sans',sans-serif; font-size:13px;
   color:var(--ink-3); letter-spacing:.08em; }
-.srv-row h3{ font-size:clamp(20px,2.2vw,30px); transition:color .4s var(--ease); }
-.srv-row:hover h3{ color:var(--accent); }
+.srv-row h3{ font-size:clamp(20px,2.2vw,30px); }
 .srv-row p{ font-size:14.5px; color:var(--ink-2); line-height:1.6; }
+.srv-row:hover .sn{ transform:translateX(9px); color:var(--accent); }
+.srv-row:hover h3{ transform:translateX(17px); color:var(--accent); }
+.srv-row:hover p{ transform:translateX(-7px); color:var(--ink); }
 @media (max-width:860px){
   .srv-row{ grid-template-columns:40px minmax(0,1fr); gap:16px; }
   .srv-row p{ grid-column:2; }
@@ -1564,17 +1576,22 @@ if(useGsap){
 
   mm.add('(min-width: 861px)', function(){
 
-    /* --- HERO: content lifts and fades, visual sinks and shrinks ------ */
+    /* --- HERO: content lifts and fades, visual sinks and shrinks ------
+       The fade deliberately does NOT begin at scroll 0. Starting it
+       immediately made the hero copy disappear while it was still the
+       thing being read. It now holds for the first third of the hero and
+       then fades over a range stretched past the section bottom, so it
+       leaves gradually instead of snapping out. */
     gsap.to('.hero-grid > div:first-child', {
       y:-90, opacity:0, ease:'none',
-      scrollTrigger:{ trigger:'#hero', start:'top top', end:'bottom top', scrub:.8 }
+      scrollTrigger:{ trigger:'#hero', start:'34% top', end:'bottom+=18% top', scrub:.8 }
     });
     /* The entrance and the scroll tween share one element, so they are kept
        on strictly separate properties — overlapping them on scale/opacity
        makes the two tweens fight for the first second and the visual jumps. */
     gsap.to('#heroVis', {
       y:70, scale:.86, ease:'none',
-      scrollTrigger:{ trigger:'#hero', start:'top top', end:'bottom top', scrub:.8 }
+      scrollTrigger:{ trigger:'#hero', start:'34% top', end:'bottom+=18% top', scrub:.8 }
     });
     gsap.from('#heroVis', {
       xPercent:28, opacity:0, duration:1.5, ease:'expo.out', delay:.15
